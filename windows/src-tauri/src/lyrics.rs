@@ -28,6 +28,10 @@ pub struct Lyrics {
 }
 
 impl Lyrics {
+    fn has_synced(&self) -> bool {
+        self.synced_lyrics.as_deref().is_some_and(|t| !t.trim().is_empty())
+    }
+
     fn has_text(&self) -> bool {
         let filled = |s: &Option<String>| s.as_deref().is_some_and(|t| !t.trim().is_empty());
         filled(&self.synced_lyrics) || filled(&self.plain_lyrics)
@@ -76,19 +80,31 @@ fn fetch(title: &str, artist: &str, album: &str, duration: f64) -> Result<Option
             .query("album_name", album)
             .query("duration", &(duration.round() as i64).to_string()),
     )?;
+    // casamento exato só com texto simples não serve de cara: pode existir outra gravação sincronizada
+    let mut plain_only = None;
     if let Some(response) = exact {
         let lyrics: Lyrics = response.into_json().map_err(|e| e.to_string())?;
         if lyrics.has_text() {
-            return Ok(Some(lyrics));
+            if lyrics.has_synced() {
+                return Ok(Some(lyrics));
+            }
+            plain_only = Some(lyrics);
         }
     }
     // sem casamento exato (álbum diferente, duração fora): procura só por título e artista
     let found = call(
         ureq::get(&format!("{API}/search")).query("track_name", title).query("artist_name", first_artist(artist)),
     )?;
-    let Some(response) = found else { return Ok(None) };
-    let hits: Vec<Lyrics> = response.into_json().map_err(|e| e.to_string())?;
-    Ok(best(hits, duration))
+    let hits: Vec<Lyrics> = match found {
+        Some(response) => response.into_json().map_err(|e| e.to_string())?,
+        None => Vec::new(),
+    };
+    let found = best(hits, duration);
+    // sincronizada da busca ganha; sem ela, vale a simples (do casamento exato ou da busca)
+    Ok(match found {
+        Some(l) if l.has_synced() => Some(l),
+        other => plain_only.or(other),
+    })
 }
 
 #[tauri::command]
