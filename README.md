@@ -29,7 +29,7 @@ Dynamic Island para macOS: uma forma "líquida" que vive no notch e vira player 
 
 ## Instalar
 
-As Releases publicadas ainda são da versão anterior (Rust e Tauri). A versão em Go ainda não foi lançada.
+As Releases publicadas ainda são da versão anterior (Rust e Tauri). A versão em Go só sai como pré-lançamento de teste, na [lista de Releases](https://github.com/rafaelRizzo/dynamic-lite/releases).
 
 1. Baixe o `.dmg` mais recente em [Releases](https://github.com/rafaelRizzo/dynamic-lite/releases/latest). Só Apple Silicon (M1 ou mais novo), macOS 12 ou mais novo.
 2. Abra o `.dmg` e arraste **Dynamic Lite** pra **Aplicativos**.
