@@ -1,0 +1,8 @@
+.task
+bin
+frontend/dist
+frontend/node_modules
+frontend/bindings
+build/darwin/Assets.car
+wails_windows_*.syso
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
