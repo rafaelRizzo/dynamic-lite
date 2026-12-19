@@ -1,57 +1,56 @@
 name: Release
 
-# Cada merge na main com mudança que gera versão publica vX.Y.Z em Releases, sem latest.json:
-# nenhum app instalado recebe como atualização. Para isso faltam o identificador final,
-# a assinatura minisign e o latest.json.
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
-# actions fixadas por SHA (tag no comentário); o Dependabot mantém atualizadas
-permissions:
-  contents: read
-
+# uma release por vez: a próxima versão sai das tags, então a seguinte espera a anterior publicar
 concurrency:
   group: release
   cancel-in-progress: false
 
+# actions fixadas por SHA (tag no comentário); o Dependabot mantém atualizadas.
+# Permissão de escrita só no job que publica.
+permissions:
+  contents: read
+
+env:
+  SIGNER: "@tauri-apps/cli@2.13.1" # assina com minisign no formato que o atualizador do app confere
+
 jobs:
   version:
-    name: Calcular a versão
+    name: Calcular versão
     runs-on: ubuntu-latest
     outputs:
-      release: ${{ steps.v.outputs.release }}
-      full: ${{ steps.v.outputs.full }}
-      core: ${{ steps.v.outputs.core }}
-      tag: ${{ steps.v.outputs.tag }}
+      release: ${{ steps.next.outputs.release }}
+      version: ${{ steps.next.outputs.version }}
+      notes: ${{ steps.next.outputs.notes }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          fetch-depth: 0 # o cálculo precisa do histórico e das tags
+          fetch-depth: 0 # precisa do histórico e das tags
 
-      - id: v
+      - id: next
+        run: .github/scripts/next-version.sh >> "$GITHUB_OUTPUT"
+
+      - name: Resumo
         run: |
-          out=$(.github/scripts/next-version.sh)
-          core=$(sed -n 's/^version=//p' <<< "$out")
-          if [[ -z "$core" ]]; then
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [[ "${{ steps.next.outputs.release }}" == "true" ]]; then
+            echo "Release v${{ steps.next.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Sem feat/fix/perf/refactor/ui desde a última tag: nada a lançar." >> "$GITHUB_STEP_SUMMARY"
           fi
-          {
-            echo "release=true"
-            echo "core=$core"
-            echo "full=$core"
-            echo "tag=v$core"
-          } >> "$GITHUB_OUTPUT"
 
   macos:
-    name: Build (macOS)
+    name: Build (macOS, Apple Silicon)
     needs: version
     if: needs.version.outputs.release == 'true'
     runs-on: macos-latest
+    # secrets de assinatura ficam no environment "release", liberado só pra main
+    environment: release
     env:
-      FULL: ${{ needs.version.outputs.full }}
-      CORE: ${{ needs.version.outputs.core }} # o bundle da Apple só aceita números
+      V: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -71,27 +70,86 @@ jobs:
           (cd frontend && bun install --frozen-lockfile && bun test && bun run build)
           go test -tags private_mac_apis ./...
 
-      - name: Gravar a versão
+      # O macOS amarra cada permissão (Automação, áudio, Calendários, Acessibilidade, Keychain) à identidade de assinatura
+      # do app. Ad-hoc ("-") tem identidade = hash do binário, que muda a cada build: toda atualização pede tudo de novo.
+      # Um certificado autoassinado fixo dá identidade estável (bundle id + certificado), e as permissões sobrevivem.
+      # Não é Developer ID: o Gatekeeper continua barrando (o `xattr -cr` da instalação segue valendo).
+      # Gerar o .p12 e cadastrar os secrets: ver "Assinatura" no README.
+      - name: Importar certificado de assinatura
+        env:
+          SIGNING_CERT_P12: ${{ secrets.SIGNING_CERT_P12 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "$SIGNING_CERT_P12" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/signing.p12" -k "$KEYCHAIN" -P "$SIGNING_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          # o codesign procura no keychain padrão e nos da lista: o novo entra na frente
+          # shellcheck disable=SC2046
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/signing.p12"
+          # certificado autoassinado aparece como não confiável (CSSMERR_TP_NOT_TRUSTED), mas o codesign assina por nome
+          security find-identity -p codesigning "$KEYCHAIN"
+
+      # no repositório o app é de desenvolvimento (".dev": atualizador desligado, pasta de dados própria);
+      # a release troca pelo identificador final e grava a versão
+      - name: Identificador e versão
         working-directory: mac
         run: |
-          sed -i.bak "s/^var version = \".*\"/var version = \"$FULL\"/" main.go && rm main.go.bak
-          grep -qF "var version = \"$FULL\"" main.go
-          plutil -replace CFBundleShortVersionString -string "$CORE" build/darwin/Info.plist
-          plutil -replace CFBundleVersion -string "$CORE" build/darwin/Info.plist
+          sed -i '' "s/^const bundleID = .*/const bundleID = \"com.rafael.dynamic-lite\"/; s/^var version = .*/var version = \"$V\"/" main.go
+          grep -qF 'const bundleID = "com.rafael.dynamic-lite"' main.go
+          grep -qF "var version = \"$V\"" main.go
+          P=build/darwin/Info.plist
+          plutil -replace CFBundleIdentifier -string com.rafael.dynamic-lite "$P"
+          plutil -replace CFBundleName -string "Dynamic Lite" "$P"
+          plutil -replace CFBundleShortVersionString -string "$V" "$P"
+          plutil -replace CFBundleVersion -string "$V" "$P"
 
       - name: Empacotar o app
         working-directory: mac
         run: |
           go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
-          export PATH="$PATH:$(go env GOPATH)/bin"
+          GOBIN_DIR="$(go env GOPATH)/bin"
+          export PATH="$PATH:$GOBIN_DIR"
           wails3 package
-          test "$(plutil -extract CFBundleShortVersionString raw bin/dynamic-lite.app/Contents/Info.plist)" = "$CORE"
-          ditto -c -k --keepParent bin/dynamic-lite.app "bin/Dynamic-Lite_${FULL}_macos-arm64.zip"
+          # mesmo nome do app anterior, que o atualizador antigo também espera
+          mv bin/dynamic-lite.app "bin/Dynamic Lite.app"
+          APP="bin/Dynamic Lite.app"
+          codesign --verify --deep --strict "$APP"
+          [[ "$(codesign -dvv "$APP" 2>&1)" == *"Authority=Dynamic Lite Signing"* ]]
+          test "$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")" = com.rafael.dynamic-lite
+          test "$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")" = "$V"
+
+      - name: Gerar .dmg e pacote de atualização
+        working-directory: mac/bin
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          mkdir dmg
+          ditto "Dynamic Lite.app" "dmg/Dynamic Lite.app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Dynamic Lite" -srcfolder dmg -ov -format UDZO "Dynamic.Lite_${V}_aarch64.dmg"
+          # COPYFILE_DISABLE: sem os arquivos ._* do macOS dentro do tar, o app tem que ser o único item
+          COPYFILE_DISABLE=1 tar -czf Dynamic.Lite_aarch64.app.tar.gz "Dynamic Lite.app"
+          bunx "$SIGNER" signer sign --app-version "$V" Dynamic.Lite_aarch64.app.tar.gz
+          test -s Dynamic.Lite_aarch64.app.tar.gz.sig
+
+      - name: Remover keychain de assinatura
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-macos
-          path: mac/bin/*.zip
+          path: |
+            mac/bin/*.dmg
+            mac/bin/*.app.tar.gz
+            mac/bin/*.app.tar.gz.sig
           if-no-files-found: error
 
   windows:
@@ -99,10 +157,10 @@ jobs:
     needs: version
     if: needs.version.outputs.release == 'true'
     runs-on: windows-latest
+    environment: release
     env:
       CGO_ENABLED: "0"
-      FULL: ${{ needs.version.outputs.full }}
-      CORE: ${{ needs.version.outputs.core }}
+      V: ${{ needs.version.outputs.version }}
     defaults:
       run:
         shell: bash
@@ -122,26 +180,46 @@ jobs:
           (cd frontend && bun install --frozen-lockfile && bun test && bun run build)
           go test ./...
 
-      - name: Gravar a versão
+      - name: Identificador e versão
         run: |
-          sed -i "s/^var version = \".*\"/var version = \"$FULL\"/" main.go
-          sed -i -E "s/((file_version|product_version|FileVersion|ProductVersion)\": \")[^\"]*/\1$CORE/" build/windows/info.json
-          sed -i -E "/assemblyIdentity type=\"win32\" name=\"com.rafael/s/version=\"[^\"]*\"/version=\"$CORE\"/" build/windows/wails.exe.manifest
-          grep -qF "var version = \"$FULL\"" main.go
-          test "$(grep -cF "\"$CORE\"" build/windows/info.json)" = 4
-          grep -qF "version=\"$CORE\"" build/windows/wails.exe.manifest
+          sed -i "s/^const bundleID = .*/const bundleID = \"com.rafael.dynamic-lite.windows\"/; s/^var version = .*/var version = \"$V\"/" main.go
+          grep -qF 'const bundleID = "com.rafael.dynamic-lite.windows"' main.go
+          grep -qF "var version = \"$V\"" main.go
+          sed -i -E "s/((file_version|product_version|FileVersion|ProductVersion)\": \")[^\"]*/\1$V/" build/windows/info.json
+          sed -i -E "/assemblyIdentity type=\"win32\" name=\"com.rafael/s/name=\"[^\"]*\" version=\"[^\"]*\"/name=\"com.rafael.dynamic-lite.windows\" version=\"$V\"/" build/windows/wails.exe.manifest
+          sed -i -E "s/(define INFO_PRODUCTVERSION \")[^\"]*/\1$V/" build/windows/nsis/wails_tools.nsh
+          test "$(grep -cF "\"$V\"" build/windows/info.json)" = 4
+          grep -qF "name=\"com.rafael.dynamic-lite.windows\" version=\"$V\"" build/windows/wails.exe.manifest
+          grep -qF "define INFO_PRODUCTVERSION \"$V\"" build/windows/nsis/wails_tools.nsh
 
-      - name: Gerar o .exe
+      - name: Instalar o NSIS
+        run: |
+          command -v makensis || choco install nsis -y --no-progress
+          echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
+
+      - name: Gerar o instalador
         run: |
           go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
-          export PATH="$PATH:$(cygpath -u "$(go env GOPATH)")/bin"
-          wails3 task windows:build ARCH=amd64
-          cp bin/dynamic-lite.exe "bin/Dynamic-Lite_${FULL}_windows-x64.exe"
+          GOBIN_DIR="$(cygpath -u "$(go env GOPATH)")/bin"
+          export PATH="$PATH:$GOBIN_DIR:/c/Program Files (x86)/NSIS"
+          wails3 task windows:package ARCH=amd64
+          mv bin/dynamic-lite-amd64-installer.exe "bin/Dynamic.Lite_${V}_x64-setup.exe"
+
+      - name: Assinar o instalador
+        working-directory: windows/bin
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          bunx "$SIGNER" signer sign --app-version "$V" "Dynamic.Lite_${V}_x64-setup.exe"
+          test -s "Dynamic.Lite_${V}_x64-setup.exe.sig"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-windows
-          path: windows/bin/Dynamic-Lite_*.exe
+          path: |
+            windows/bin/*-setup.exe
+            windows/bin/*-setup.exe.sig
           if-no-files-found: error
 
   publish:
@@ -149,24 +227,41 @@ jobs:
     needs: [version, macos, windows]
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: write # cria a tag e a release
+    env:
+      V: ${{ needs.version.outputs.version }}
+      NOTES: ${{ needs.version.outputs.notes }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
 
-      - name: Criar a release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.version.outputs.tag }}
+      # o app consulta releases/latest/download/latest.json: a release só vira "latest" com esse arquivo dentro.
+      # O app antigo (Tauri) lê as chaves "-app" e "-nsis"; o novo lê "darwin-aarch64" e "windows-x86_64".
+      - name: Montar o latest.json
         run: |
-          cat > notes.md <<'MD'
-          Primeira versão em Go. Não é oferecida como atualização automática: instale manualmente.
+          python3 - <<'PY'
+          import datetime, json, os
+          v, repo = os.environ["V"], os.environ["GITHUB_REPOSITORY"]
+          base = f"https://github.com/{repo}/releases/download/v{v}/"
+          def entry(name):
+              return {"signature": open(f"dist/{name}.sig").read().strip(), "url": base + name}
+          mac = entry("Dynamic.Lite_aarch64.app.tar.gz")
+          win = entry(f"Dynamic.Lite_{v}_x64-setup.exe")
+          json.dump({
+              "version": v,
+              "notes": os.environ["NOTES"],
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": {"darwin-aarch64": mac, "darwin-aarch64-app": mac,
+                            "windows-x86_64": win, "windows-x86_64-nsis": win},
+          }, open("dist/latest.json", "w"), indent=2, ensure_ascii=False)
+          PY
+          ls -la dist
 
-          **macOS** (Apple Silicon): extraia o `.zip`, mova o app para Aplicativos e rode `xattr -cr /Applications/dynamic-lite.app` antes de abrir. As permissões são pedidas de novo a cada versão.
-
-          **Windows** (10/11, 64 bits): baixe o `.exe` e execute, sem instalador. Se o SmartScreen avisar, use "Mais informações" e "Executar assim mesmo".
-          MD
-          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --latest --title "Dynamic Lite $TAG" --notes-file notes.md
+      - name: Criar a release
+        run: |
+          printf '%s\n' "$NOTES" > notes.md
+          gh release create "v$V" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --latest --title "Dynamic Lite v$V" --notes-file notes.md
