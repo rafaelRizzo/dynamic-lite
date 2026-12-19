@@ -1,4 +1,4 @@
-<p align="center"><img src="src-tauri/icons/icon.png" width="128" alt="Ícone do Dynamic Lite"></p>
+<p align="center"><img src="mac/build/appicon.png" width="128" alt="Ícone do Dynamic Lite"></p>
 
 # Dynamic Lite
 
@@ -6,8 +6,8 @@
 ![macOS 12+](https://img.shields.io/badge/macOS_12%2B-000000?style=flat-square&logo=apple&logoColor=white)
 ![Liquid Glass](https://img.shields.io/badge/Liquid_Glass_macOS_26%2B-8E8E93?style=flat-square&logo=apple&logoColor=white)
 
-![Tauri 2](https://img.shields.io/badge/Tauri_2-24C8DB?style=flat-square&logo=tauri&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-CE422B?style=flat-square&logo=rust&logoColor=white)
+![Go](https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white)
+![Wails 3](https://img.shields.io/badge/Wails_3-DF0000?style=flat-square&logo=wails&logoColor=white)
 ![React 19](https://img.shields.io/badge/React_19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript 7](https://img.shields.io/badge/TypeScript_7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite 8](https://img.shields.io/badge/Vite_8-646CFF?style=flat-square&logo=vite&logoColor=white)
@@ -28,6 +28,8 @@ Dynamic Island para macOS: uma forma "líquida" que vive no notch e vira player 
 ![Island aberta com capa, faixa, progresso, controles e volume](docs/screenshots/expanded.png)
 
 ## Instalar
+
+As Releases publicadas ainda são da versão anterior (Rust e Tauri). A versão em Go ainda não foi lançada.
 
 1. Baixe o `.dmg` mais recente em [Releases](https://github.com/rafaelRizzo/dynamic-lite/releases/latest). Só Apple Silicon (M1 ou mais novo), macOS 12 ou mais novo.
 2. Abra o `.dmg` e arraste **Dynamic Lite** pra **Aplicativos**.
@@ -50,7 +52,6 @@ O macOS pergunta cada uma na hora em que o recurso é usado. Só a de Automaçã
 | Automação → Spotify | Ler e controlar a música tocando | Sim | Privacidade e Segurança → Automação |
 | Gravação de áudio do sistema (macOS 14.2+) | Equalizer seguir a música; negando, ele anima em loop | Não | Privacidade e Segurança → Gravação de Tela e Áudio do Sistema |
 | Calendários | Aba da agenda e aviso antes dos eventos | Não | Privacidade e Segurança → Calendários |
-| Acessibilidade | Com a Island aberta, o gesto de 3 dedos só troca de aba, sem trocar de mesa nem abrir o Mission Control; negando, o sistema reage ao gesto junto | Não | Privacidade e Segurança → Acessibilidade |
 | Keychain | Ler o token do Claude Code pra consultar o limite do plano; negando, o app lê o arquivo do statusline | Não | Diálogo do Keychain (**Sempre Permitir** evita perguntar de novo) |
 
 Também usa a internet: GitHub (atualizações) e `api.anthropic.com` (limite do Claude Code, desligável nos Ajustes). O app é assinado com um certificado próprio, não pela Apple, então as permissões sobrevivem às atualizações (ver [Assinatura](#assinatura)). Na primeira atualização depois dessa mudança o macOS ainda pede tudo uma última vez.
@@ -110,55 +111,28 @@ O app procura versão nova ao abrir, uma vez por dia e sempre que você abre os 
 
 A instalação baixa, substitui o app e reabre sozinha.
 
-## Desempenho
-
-Medido num Mac Apple Silicon, macOS 26, build de release, Spotify tocando com a Island compacta e o equalizer animado (o pior caso: parado, a Island fica invisível).
-
-| Métrica | Valor |
-|---|---|
-| Download (`.dmg`, Apple Silicon) | ~7,4 MB |
-| Em disco (`.app`) | ~17 MB |
-| Memória | ~155 MB no total: ~54 MB do app + ~120 MB dos processos do WebKit do macOS (WebContent, GPU, Rede) |
-| CPU | ~3% de um núcleo em média, somando app e WebKit (parado, com a Island invisível: ~0,5%) |
-
-A memória e a CPU incluem os processos do WebKit porque o Tauri usa a webview do sistema em vez de embutir um Chromium. Por isso o app é leve em disco, mas a UI roda em processos separados.
-
-O equalizer é um único `<canvas>` desenhado por JS a 20 quadros por segundo. Barras animadas por CSS, cada uma numa camada própria da webview, custavam ~4x mais CPU (~12%).
-
 ## Gerar o app você mesmo
 
-Requisitos:
+O código fica em [`mac/`](mac/README.md) e [`windows/`](windows/README.md), cada um com seus requisitos e o que falta.
 
-- [Xcode Command Line Tools](https://developer.apple.com/xcode/resources/): `xcode-select --install`
-- [Rust](https://rustup.rs): `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
-- [Bun](https://bun.sh): `curl -fsSL https://bun.sh/install | bash`
-
-Build:
+Requisitos no macOS: Xcode Command Line Tools, [Go](https://go.dev), [Bun](https://bun.sh), a CLI do Wails 3 (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`) e `brew install lame libgsm mpg123`.
 
 ```bash
 git clone https://github.com/rafaelRizzo/dynamic-lite.git
-cd dynamic-lite
-bun install
-bun run tauri build
+cd dynamic-lite/mac
+wails3 package   # gera bin/dynamic-lite.app
 ```
 
-| Arquivo | Caminho |
-|---|---|
-| App | `src-tauri/target/release/bundle/macos/Dynamic Lite.app` |
-| Instalador | `src-tauri/target/release/bundle/dmg/Dynamic Lite_<versão>_<arch>.dmg` |
-
-Instale abrindo o `.dmg` ou copiando o app direto:
+Para o Windows (compila também no macOS, sem as bibliotecas do brew):
 
 ```bash
-cp -R "src-tauri/target/release/bundle/macos/Dynamic Lite.app" /Applications/
-open "/Applications/Dynamic Lite.app"
+cd dynamic-lite/windows
+wails3 task windows:build ARCH=amd64   # gera bin/dynamic-lite.exe
 ```
-
-O build sai pra arquitetura do seu Mac. As Releases só têm Apple Silicon; pra rodar em Intel, compile num Mac Intel ou, com o Rust do rustup, `rustup target add x86_64-apple-darwin` e `bun run tauri build --target x86_64-apple-darwin` (sai em `src-tauri/target/x86_64-apple-darwin/release/bundle/`).
 
 ## Assinatura
 
-O macOS amarra cada permissão à identidade de assinatura do app. Com assinatura ad-hoc (`signingIdentity: "-"`) essa identidade é o hash do binário, que muda a cada build, e toda atualização pedia tudo de novo. A release usa um certificado autoassinado fixo (`Dynamic Lite Signing`): a identidade vira bundle id + certificado, igual em todo build. Não é Developer ID e não há notarização, então o `xattr -cr` da instalação continua necessário.
+O macOS amarra cada permissão à identidade de assinatura do app. Com assinatura ad-hoc essa identidade é o hash do binário, que muda a cada build, e toda atualização pedia tudo de novo. A release usa um certificado autoassinado fixo (`Dynamic Lite Signing`): a identidade vira bundle id + certificado, igual em todo build. Não é Developer ID e não há notarização, então o `xattr -cr` da instalação continua necessário.
 
 Pra assinar a release no seu fork (uma vez):
 
@@ -172,7 +146,7 @@ base64 -i signing.p12 | gh secret set SIGNING_CERT_P12 --env release
 gh secret set SIGNING_CERT_PASSWORD --env release < password.txt
 ```
 
-Pro build local (`bun run tauri build`) também assinar com esse certificado, importe o `.p12` no Keychain uma vez; o `scripts/tauri.sh` detecta e usa. Sem ele o build sai ad-hoc e o macOS pede tudo a cada build:
+O build local (`wails3 package`) usa esse certificado quando ele está no Keychain. Para importar uma vez:
 
 ```bash
 security import ~/.dynamic-lite-signing/signing.p12 -k ~/Library/Keychains/login.keychain-db -P "$(cat ~/.dynamic-lite-signing/password.txt)" -T /usr/bin/codesign
@@ -186,7 +160,6 @@ Guarde o `.p12` e a senha em lugar seguro: com outro certificado a identidade mu
 |---|---|
 | Island não mostra a música | Ajustes do Sistema → Privacidade e Segurança → Automação → Dynamic Lite → ative **Spotify** |
 | Negou a permissão sem querer | `tccutil reset AppleEvents com.rafael.dynamic-lite` e abra o app de novo |
-| Gesto de 3 dedos ainda troca de mesa | Ajustes do Sistema → Privacidade e Segurança → Acessibilidade → ative **Dynamic Lite** (ou `tccutil reset Accessibility com.rafael.dynamic-lite`) |
 | Agenda sem eventos | Ajustes do Sistema → Privacidade e Segurança → Calendários → ative **Dynamic Lite** |
 | Equalizer não segue a música | Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela e Áudio do Sistema → ative **Dynamic Lite** (ou `tccutil reset AudioCapture com.rafael.dynamic-lite`) |
 | "não pode ser aberto" / "está danificado" | `xattr -cr "/Applications/Dynamic Lite.app"` |

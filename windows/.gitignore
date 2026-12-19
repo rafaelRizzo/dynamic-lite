@@ -1,4 +1,8 @@
-node_modules
-dist
-src-tauri/target
-src-tauri/gen
+.task
+bin
+frontend/dist
+frontend/node_modules
+frontend/bindings
+build/darwin/Assets.car
+wails_windows_*.syso
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe

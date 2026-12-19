@@ -1,5 +1,7 @@
 # Gesto de 3 dedos pelo toque bruto do trackpad
 
+Status: não vale para a versão em Go (`mac/`), onde o gesto foi removido em 2026-12-19. Vale só para o app anterior, em Rust.
+
 Trocar de aba com 3 dedos lê os toques direto do framework privado MultitouchSupport (carregado com `dlopen` em runtime, como o Process Tap do ADR 0005) e detecta 3 dedos andando mais de 10% da largura do trackpad, mais na horizontal que na vertical. O evento de swipe do macOS (`NSEventTypeSwipe`) foi a primeira tentativa e ficou só como reserva: ele só chega ao app quando o gesto de 3 dedos não está reservado pelo sistema (Mission Control, Deslizar entre páginas...), e na prática não disparou. O toque bruto não depende dessas configurações.
 
 - Só conta com exatamente 3 dedos e só age com o mouse sobre a Island (o Rust confere a Hit Region); fora dela o gesto é ignorado.

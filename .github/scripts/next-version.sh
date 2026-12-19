@@ -4,16 +4,16 @@
 #   fix|perf|refactor|ui -> patch
 #   tipo! / BREAKING CHANGE -> major
 #   demais (docs, chore, ci, style, test, build) -> sem release
-# Sem tag ainda: lança a versão do tauri.conf.json como primeira release.
+# Sem tag ainda: lança a versão do config.yml como primeira release.
 # Saída (formato $GITHUB_OUTPUT): release=true|false, version=X.Y.Z, notes=<markdown>
 set -euo pipefail
 
-CONF="src-tauri/tauri.conf.json"
+CONF="mac/build/config.yml"
 last_tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
 
 if [[ -z "$last_tag" ]]; then
   range="HEAD"
-  version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$CONF")
+  version=$(sed -n 's/^  version: "\([^"]*\)".*/\1/p' "$CONF")
   bump="initial"
 else
   range="$last_tag..HEAD"
