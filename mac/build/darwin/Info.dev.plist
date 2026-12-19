@@ -1,0 +1,42 @@
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>CFBundlePackageType</key>
+            <string>APPL</string>
+        <key>CFBundleName</key>
+            <string>Dynamic Lite Dev</string>
+        <key>CFBundleExecutable</key>
+            <string>dynamic-lite</string>
+        <key>CFBundleIdentifier</key>
+            <string>com.rafael.dynamic-lite.dev</string>
+        <key>CFBundleVersion</key>
+            <string>0.1.0</string>
+        <key>CFBundleGetInfoString</key>
+            <string>Dynamic Island para macOS</string>
+        <key>CFBundleShortVersionString</key>
+            <string>0.1.0</string>
+        <key>CFBundleIconFile</key>
+            <string>icons</string>
+        <key>LSMinimumSystemVersion</key>
+            <string>12.0.0</string>
+        <key>NSHighResolutionCapable</key>
+            <string>true</string>
+        <key>NSHumanReadableCopyright</key>
+            <string>© 2026, rzz</string>
+        <key>NSAppTransportSecurity</key>
+        <dict>
+            <key>NSAllowsLocalNetworking</key>
+            <true/>
+        </dict>
+      <key>LSUIElement</key>
+  <true/>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Dynamic Lite controla o Spotify para mostrar e comandar a música tocando e lê o título da aba do navegador que está tocando áudio.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>Dynamic Lite mostra seus eventos do Calendário e avisa antes de começarem. Nada sai do seu Mac.</string>
+  <key>NSCalendarsUsageDescription</key>
+  <string>Dynamic Lite mostra seus eventos do Calendário e avisa antes de começarem. Nada sai do seu Mac.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Dynamic Lite escuta o áudio do Spotify para o equalizer acompanhar a música. Nada é gravado.</string>
+</dict>
+</plist>

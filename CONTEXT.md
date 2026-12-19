@@ -78,7 +78,7 @@ Aviso que abre a Island sozinha por alguns segundos, com som: fim de fase do Pom
 _Avoid_: Notification, toast
 
 **Pomodoro**:
-Ciclo de Foco, Pausa curta e Pausa longa (a cada N focos), cada fase de 1 minuto a 24 horas. O tempo mora no Rust.
+Ciclo de Foco, Pausa curta e Pausa longa (a cada N focos), cada fase de 1 minuto a 24 horas. O tempo mora no backend, não na tela.
 _Avoid_: Timer, countdown
 
 **Reminder**:
