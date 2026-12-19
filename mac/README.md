@@ -29,8 +29,7 @@ identificador terminar em `.dev`.
 ## Falta
 
 - Trocar o identificador
-- O merge na `main` publica um pré-lançamento de teste, sem atualização automática. Falta a release
-  estável: assinar com `version:<v>` no comentário confiável e publicar o `latest.json` com as entradas
+- O merge na `main` publica a release, sem atualização automática. Falta: assinar com `version:<v>` no comentário confiável e publicar o `latest.json` com as entradas
   `darwin-aarch64` e `windows-x86_64` (instalador NSIS), e liberar a etiqueta no ambiente `release` do GitHub
 - Antes de ligar o atualizador: a versão (hoje 0.1.0) precisa continuar a linha do app anterior (acima de
   0.15.3), senão o app em Go oferece "atualizar" de volta pro antigo e o antigo nunca recebe o novo

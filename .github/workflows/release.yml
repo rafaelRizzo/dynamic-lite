@@ -1,8 +1,8 @@
 name: Release
 
-# Só pré-lançamento: cada merge na main com mudança que gera versão publica beta-vX.Y.Z.N em Releases.
-# Não vira "latest", então nenhum app instalado recebe como atualização. A release estável ainda não
-# existe em Go: precisa do identificador final, assinatura minisign e latest.json.
+# Cada merge na main com mudança que gera versão publica vX.Y.Z em Releases, sem latest.json:
+# nenhum app instalado recebe como atualização. Para isso faltam o identificador final,
+# a assinatura minisign e o latest.json.
 on:
   push:
     branches: [main]
@@ -40,8 +40,8 @@ jobs:
           {
             echo "release=true"
             echo "core=$core"
-            echo "full=$core-beta.$GITHUB_RUN_NUMBER"
-            echo "tag=beta-v$core.$GITHUB_RUN_NUMBER" # fora do padrão v*, que o next-version.sh lê
+            echo "full=$core"
+            echo "tag=v$core"
           } >> "$GITHUB_OUTPUT"
 
   macos:
@@ -145,7 +145,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: Publicar o pré-lançamento
+    name: Publicar a release
     needs: [version, macos, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -162,11 +162,11 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           cat > notes.md <<'MD'
-          Versão de teste em Go. Não é oferecida como atualização automática.
+          Primeira versão em Go. Não é oferecida como atualização automática: instale manualmente.
 
-          **macOS** (Apple Silicon): extraia o `.zip`, mova o app para Aplicativos e rode `xattr -cr /Applications/dynamic-lite.app` antes de abrir. As permissões são pedidas de novo a cada versão de teste.
+          **macOS** (Apple Silicon): extraia o `.zip`, mova o app para Aplicativos e rode `xattr -cr /Applications/dynamic-lite.app` antes de abrir. As permissões são pedidas de novo a cada versão.
 
           **Windows** (10/11, 64 bits): baixe o `.exe` e execute, sem instalador. Se o SmartScreen avisar, use "Mais informações" e "Executar assim mesmo".
           MD
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease --title "Dynamic Lite $TAG" --notes-file notes.md
+            --target "$GITHUB_SHA" --latest --title "Dynamic Lite $TAG" --notes-file notes.md
