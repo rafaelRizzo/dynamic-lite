@@ -30,7 +30,7 @@ Nada foi executado num Windows: o código compila e a lógica portátil tem test
 - Bateria Bluetooth usa outra API que a versão anterior: aparelho LE pareado e desligado não aparece na lista
 - Agenda do Calendário: sem API para app sem identidade de pacote, como na versão anterior (só lembretes)
 - Trocar o identificador
-- A etiqueta `beta-v0.16.0` publica um pré-lançamento de teste, sem atualização automática. Falta a release
+- O merge na `main` publica um pré-lançamento de teste, sem atualização automática. Falta a release
   estável: assinar com `version:<v>` no comentário confiável e publicar o `latest.json` com as entradas
   `darwin-aarch64` e `windows-x86_64` (instalador NSIS), e liberar a etiqueta no ambiente `release` do GitHub
 - Antes de ligar o atualizador: a versão precisa continuar a linha do app anterior, e o instalador silencioso

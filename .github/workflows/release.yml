@@ -1,11 +1,11 @@
 name: Release
 
-# Só pré-lançamento (tag beta-v0.16.0 ou beta-v0.16.0.2): aparece em Releases e não vira "latest",
-# então nenhum app instalado recebe como atualização. A release estável ainda não existe em Go:
-# precisa do identificador final, assinatura minisign e latest.json.
+# Só pré-lançamento: cada merge na main com mudança que gera versão publica beta-vX.Y.Z.N em Releases.
+# Não vira "latest", então nenhum app instalado recebe como atualização. A release estável ainda não
+# existe em Go: precisa do identificador final, assinatura minisign e latest.json.
 on:
   push:
-    tags: ['beta-v*'] # fora do padrão v*, que o next-version.sh usa para calcular a próxima versão
+    branches: [main]
 
 # actions fixadas por SHA (tag no comentário); o Dependabot mantém atualizadas
 permissions:
@@ -17,24 +17,37 @@ concurrency:
 
 jobs:
   version:
-    name: Conferir a tag
+    name: Calcular a versão
     runs-on: ubuntu-latest
     outputs:
+      release: ${{ steps.v.outputs.release }}
       full: ${{ steps.v.outputs.full }}
       core: ${{ steps.v.outputs.core }}
+      tag: ${{ steps.v.outputs.tag }}
     steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0 # o cálculo precisa do histórico e das tags
+
       - id: v
         run: |
-          if [[ ! "$GITHUB_REF_NAME" =~ ^beta-v([0-9]+\.[0-9]+\.[0-9]+)(\.[0-9]+)?$ ]]; then
-            echo "::error::Etiqueta inválida. Use beta-v0.16.0 ou beta-v0.16.0.2."
-            exit 1
+          out=$(.github/scripts/next-version.sh)
+          core=$(sed -n 's/^version=//p' <<< "$out")
+          if [[ -z "$core" ]]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          echo "full=${BASH_REMATCH[1]}-beta${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
-          echo "core=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          {
+            echo "release=true"
+            echo "core=$core"
+            echo "full=$core-beta.$GITHUB_RUN_NUMBER"
+            echo "tag=beta-v$core.$GITHUB_RUN_NUMBER" # fora do padrão v*, que o next-version.sh lê
+          } >> "$GITHUB_OUTPUT"
 
   macos:
     name: Build (macOS)
     needs: version
+    if: needs.version.outputs.release == 'true'
     runs-on: macos-latest
     env:
       FULL: ${{ needs.version.outputs.full }}
@@ -84,6 +97,7 @@ jobs:
   windows:
     name: Build (Windows)
     needs: version
+    if: needs.version.outputs.release == 'true'
     runs-on: windows-latest
     env:
       CGO_ENABLED: "0"
@@ -132,7 +146,7 @@ jobs:
 
   publish:
     name: Publicar o pré-lançamento
-    needs: [macos, windows]
+    needs: [version, macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -145,6 +159,7 @@ jobs:
       - name: Criar a release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           cat > notes.md <<'MD'
           Versão de teste em Go. Não é oferecida como atualização automática.
@@ -153,5 +168,5 @@ jobs:
 
           **Windows** (10/11, 64 bits): baixe o `.exe` e execute, sem instalador. Se o SmartScreen avisar, use "Mais informações" e "Executar assim mesmo".
           MD
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --prerelease --title "Dynamic Lite $GITHUB_REF_NAME" --notes-file notes.md
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "Dynamic Lite $TAG" --notes-file notes.md

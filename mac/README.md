@@ -29,7 +29,7 @@ identificador terminar em `.dev`.
 ## Falta
 
 - Trocar o identificador
-- A etiqueta `beta-v0.16.0` publica um pré-lançamento de teste, sem atualização automática. Falta a release
+- O merge na `main` publica um pré-lançamento de teste, sem atualização automática. Falta a release
   estável: assinar com `version:<v>` no comentário confiável e publicar o `latest.json` com as entradas
   `darwin-aarch64` e `windows-x86_64` (instalador NSIS), e liberar a etiqueta no ambiente `release` do GitHub
 - Antes de ligar o atualizador: a versão (hoje 0.1.0) precisa continuar a linha do app anterior (acima de
