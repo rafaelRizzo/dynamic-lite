@@ -46,6 +46,22 @@ jobs:
           go test -tags private_mac_apis ./...
           go build -tags private_mac_apis ./...
 
+      # build de teste para baixar na página da execução: assinatura ad-hoc, não é release
+      - name: Empacotar o app
+        working-directory: mac
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          wails3 package
+          ditto -c -k --keepParent bin/dynamic-lite.app bin/dynamic-lite-macos.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dynamic-lite-macos
+          path: mac/bin/dynamic-lite-macos.zip
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Prévia da versão
         run: .github/scripts/next-version.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -73,3 +89,18 @@ jobs:
         working-directory: windows
         shell: bash
         run: go vet ./... && go test ./... && go build ./...
+
+      - name: Gerar o .exe
+        working-directory: windows
+        shell: bash
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+          export PATH="$PATH:$(cygpath -u "$(go env GOPATH)")/bin"
+          wails3 task windows:build ARCH=amd64
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dynamic-lite-windows
+          path: windows/bin/dynamic-lite.exe
+          if-no-files-found: error
+          retention-days: 14
