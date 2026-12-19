@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { native, subscribe } from "../lib/native";
 
-/** Hover vindo do Rust (o webview não recebe mouse com click-through ligado). Entrada e saída com delay. */
+/** Hover vindo do Go (o webview não recebe mouse com click-through ligado). Entrada e saída com delay. */
 export function useIslandHover(enterDelayMs = 100, exitDelayMs = 300): boolean {
   const [hovered, setHovered] = useState(false);
   useEffect(() => {

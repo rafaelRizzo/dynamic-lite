@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { native, subscribe, type Platform, type Settings } from "../lib/native";
 
-/** Settings sincronizadas entre janelas: o Rust é a fonte da verdade e avisa cada mudança. */
+/** Settings sincronizadas entre janelas: o Go é a fonte da verdade e avisa cada mudança. */
 export function useSettings() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const current = useRef<Settings | null>(null);
@@ -17,7 +17,7 @@ export function useSettings() {
     const next = { ...current.current, ...patch };
     current.current = next;
     setSettings(next);
-    // o Rust recusou (ex.: valor que ele não conhece): volta pro que está salvo, em vez de fingir que aplicou
+    // o Go recusou (ex.: valor que ele não conhece): volta pro que está salvo, em vez de fingir que aplicou
     native.setSettings(next).catch((e) => {
       console.error("set_settings falhou:", e);
       native.getSettings().then(setSettings);

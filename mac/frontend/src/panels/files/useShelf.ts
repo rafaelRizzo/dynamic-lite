@@ -47,7 +47,7 @@ export function useShelf(settings: Settings) {
     if (enabled) native.shelfList().then(setItems).catch(() => {});
   }, [enabled]);
 
-  // soltar arquivos do sistema: o Rust trata o arrasto (janela sem foco, Island fechada) e avisa por eventos
+  // soltar arquivos do sistema: o Go trata o arrasto (janela sem foco, Island fechada) e avisa por eventos
   useEffect(() => {
     if (!enabled) return;
     const offs = [
@@ -61,7 +61,7 @@ export function useShelf(settings: Settings) {
     return () => offs.forEach((off) => off());
   }, [enabled, flash]);
 
-  // a Island fechada ignora o mouse e não recebe o arrasto: o Rust avisa quando algo é arrastado pra cima dela
+  // a Island fechada ignora o mouse e não recebe o arrasto: o Go avisa quando algo é arrastado pra cima dela
   useEffect(() => {
     if (!enabled) return;
     return subscribe(native.onDragIn(() => window.dispatchEvent(new CustomEvent(OPEN_TAB_EVENT, { detail: "files" }))));

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { native, subscribe, type PomodoroPhase, type PomodoroState, type Settings } from "../../lib/native";
 
-/** Pomodoro sincronizado com o Rust, que é quem conta o tempo e dispara o fim da fase. */
+/** Pomodoro sincronizado com o Go, que é quem conta o tempo e dispara o fim da fase. */
 export function usePomodoro() {
   const [state, setState] = useState<PomodoroState | null>(null);
   useEffect(() => {
@@ -9,7 +9,7 @@ export function usePomodoro() {
     return subscribe(native.onPomodoro(setState));
   }, []);
 
-  // o evento do Rust confirma e atualiza todas as janelas
+  // o evento do Go confirma e atualiza todas as janelas
   const toggle = useCallback(() => {
     const run = state?.status === "running" ? native.pomodoroPause : native.pomodoroStart;
     run().then(setState);

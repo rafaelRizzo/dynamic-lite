@@ -66,7 +66,7 @@ function Expanded({ alert, topInset, onDismiss }: { alert: Alert; topInset: numb
 }
 
 /**
- * Avisos disparados pelo Rust. O primeiro da fila abre a Island sozinha (painel forçado, fora da barra de abas)
+ * Avisos disparados pelo Go. O primeiro da fila abre a Island sozinha (painel forçado, fora da barra de abas)
  * e some em alguns segundos; com o mouse em cima, fica.
  */
 export function useAlertPanel(hovered: boolean): Panel | null {

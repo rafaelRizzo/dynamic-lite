@@ -14,7 +14,7 @@ export function EqualizerGifRows({ settings, update }: Props) {
   const [error, setError] = useState<string | null>(null);
   const hasGif = settings.equalizerGifBytes > 0;
 
-  // o seletor é nativo (só .gif) e o Rust valida tipo e tamanho; aqui só se mostra o resultado
+  // o seletor é nativo (só .gif) e o Go valida tipo e tamanho; aqui só se mostra o resultado
   const pick = async () => {
     setError(null);
     setBusy(true);

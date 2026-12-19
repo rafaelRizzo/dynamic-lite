@@ -33,7 +33,7 @@ export type PlayerState = {
   repeat: Repeat;
 };
 
-/** O que está tocando fora do Spotify (`system_media.rs`). Só `app` é garantido. */
+/** O que está tocando fora do Spotify. Só `app` é garantido. */
 export type SystemMedia = {
   /** app com o áudio (navegador, player...) */
   app: string;
@@ -89,7 +89,7 @@ export type Settings = {
   systemAudio: boolean;
   /** lado do GIF em px */
   equalizerGifSize: number;
-  /** tamanho do GIF salvo, 0 = nenhum. Só o Rust escreve */
+  /** tamanho do GIF salvo, 0 = nenhum. Só o Go escreve */
   equalizerGifBytes: number;
   /** muda a cada GIF novo; chave de recarga */
   equalizerGifRev: number;
@@ -312,7 +312,7 @@ export const native = {
   onConvertProgress: on<ConvertProgress>("convert://progress"),
   /** Arquivos do sistema estão sendo arrastados por cima da Island. */
   onShelfDrag: onFileDrag,
-  /** A prateleira inteira, depois de soltar arquivos (o Rust guarda a cópia). */
+  /** A prateleira inteira, depois de soltar arquivos (o Go guarda a cópia). */
   onShelfChanged: on<ShelfItem[]>("shelf://changed"),
   /** Soltar falhou: mensagem pronta. */
   onShelfError: on<string>("shelf://error"),
@@ -323,7 +323,7 @@ export const native = {
   /** Algo foi arrastado do sistema pra cima da Island (botão apertado ao entrar). */
   onDragIn: on<boolean>("island://drag"),
   onSpotify: on<PlayerState>("spotify://state"),
-  /** Abre o seletor nativo (só .gif); o Rust valida assinatura e limite. `false` = cancelou; erro vem como mensagem pronta. */
+  /** Abre o seletor nativo (só .gif); o Go valida assinatura e limite. `false` = cancelou; erro vem como mensagem pronta. */
   equalizerGifPick: () => invoke<boolean>("EqualizerGifPick"),
   equalizerGifRemove: () => invoke<void>("EqualizerGifRemove"),
   equalizerGifRead: () => invoke<string>("EqualizerGifRead").then((b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer),

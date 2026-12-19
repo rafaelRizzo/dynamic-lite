@@ -11,7 +11,7 @@ const ART_EXPANDED = 72;
 /** igual ao da compacta num notch de 32 px (capa de 20 px x 0,85) */
 const EQUALIZER_HEIGHT = 17;
 
-/** Som audível no sistema e o que se sabe dele (o Rust só liga isso com a opção ativa e o Spotify parado). */
+/** Som audível no sistema e o que se sabe dele (o Go só liga isso com a opção ativa e o Spotify parado). */
 function useSystemAudio(enabled: boolean): { active: boolean; media: SystemMedia | null } {
   const [active, setActive] = useState(false);
   const [media, setMedia] = useState<SystemMedia | null>(null);

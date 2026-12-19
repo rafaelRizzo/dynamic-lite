@@ -1,6 +1,6 @@
 # Dynamic Lite para macOS (Go + Wails v3)
 
-Reescrita do app que está em `../_old/` (mantido como referência até a paridade).
+Reescrita da versão anterior em Rust e Tauri (no histórico do git, commit `f929226`).
 
 ```bash
 wails3 dev                  # desenvolvimento, recarrega ao salvar

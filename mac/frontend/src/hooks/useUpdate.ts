@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { native, subscribe, type UpdateInfo } from "../lib/native";
 
-/** Atualização pendente (checada pelo Rust ao abrir e a cada 24h) e a instalação dela. */
+/** Atualização pendente (checada pelo Go ao abrir e a cada 24h) e a instalação dela. */
 export function useUpdate() {
   const [info, setInfo] = useState<UpdateInfo | null>(null);
   const [installing, setInstalling] = useState(false);

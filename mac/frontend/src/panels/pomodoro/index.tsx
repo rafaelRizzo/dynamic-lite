@@ -19,7 +19,7 @@ function cycleIndex(state: PomodoroState, longEvery: number): number {
   return state.phase === "focus" ? state.cycle * 2 : state.cycle * 2 - 1;
 }
 
-/** Fase que vem depois da atual, igual à regra do Rust: a cada N focos, pausa longa. */
+/** Fase que vem depois da atual, igual à regra do Go: a cada N focos, pausa longa. */
 function nextPhase(state: PomodoroState, longEvery: number): PomodoroState["phase"] {
   if (state.phase !== "focus") return "focus";
   return state.cycle + 1 >= longEvery ? "long" : "short";
