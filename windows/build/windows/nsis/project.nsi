@@ -75,7 +75,7 @@ ManifestDPIAware true
 Name "${INFO_PRODUCTNAME}"
 OutFile "..\..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the installer's file.
 !if "${WAILS_INSTALL_SCOPE}" == "user"
-    InstallDir "$LOCALAPPDATA\Programs\${INFO_PRODUCTNAME}"
+    InstallDir "$LOCALAPPDATA\${INFO_PRODUCTNAME}" # mesma pasta do app anterior (Tauri): a atualização sobrescreve no lugar
 !else
     InstallDir "$PROGRAMFILES64\${INFO_COMPANYNAME}\${INFO_PRODUCTNAME}"
 !endif
@@ -90,6 +90,10 @@ Section
 
     !insertmacro wails.webview2runtime
 
+    # o atualizador do app abre este instalador e sai logo depois: garante que o .exe não está em uso
+    nsExec::Exec 'taskkill /F /IM "${PRODUCT_EXECUTABLE}"'
+    Sleep 500
+
     SetOutPath $INSTDIR
     
     !insertmacro wails.files
@@ -101,6 +105,10 @@ Section
     !insertmacro wails.associateCustomProtocols
     
     !insertmacro wails.writeUninstaller
+
+    # atualização silenciosa (vinda do app): reabre o app
+    IfSilent 0 +2
+        Exec '"$INSTDIR\${PRODUCT_EXECUTABLE}"'
 SectionEnd
 
 Section "uninstall" 
