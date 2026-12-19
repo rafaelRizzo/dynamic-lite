@@ -29,6 +29,9 @@ Nada foi executado num Windows: o código compila e a lógica portátil tem test
   symphonia) e codifica com LAME e libgsm, em C. O botão fica escondido
 - Bateria Bluetooth usa outra API que a versão anterior: aparelho LE pareado e desligado não aparece na lista
 - Agenda do Calendário: sem API para app sem identidade de pacote, como na versão anterior (só lembretes)
-- Trocar o identificador, ajustar CI e release (os workflows apontam pros caminhos antigos)
+- Trocar o identificador
+- CI reescrito para Go, ainda não rodou
+- O fluxo de release antigo (Tauri) foi removido e falta um em Go: assinar com `version:<v>` no comentário
+  confiável e publicar o `latest.json` com as entradas `darwin-aarch64` e `windows-x86_64` (instalador NSIS)
 - Antes de ligar o atualizador: a versão precisa continuar a linha do app anterior, e o instalador silencioso
   precisa reabrir o app

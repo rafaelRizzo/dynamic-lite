@@ -29,7 +29,9 @@ identificador terminar em `.dev`.
 ## Falta
 
 - Trocar o identificador
-- CI e release: os workflows ainda apontam pros caminhos antigos
+- CI reescrito para Go, ainda não rodou
+- O fluxo de release antigo (Tauri) foi removido e falta um em Go: assinar com `version:<v>` no comentário
+  confiável e publicar o `latest.json` com as entradas `darwin-aarch64` e `windows-x86_64` (instalador NSIS)
 - Antes de ligar o atualizador: a versão (hoje 0.1.0) precisa continuar a linha do app anterior (acima de
   0.15.3), senão o app em Go oferece "atualizar" de volta pro antigo e o antigo nunca recebe o novo
 - A release precisa assinar com `version:<v>` no comentário confiável, como o Tauri faz: sem isso o app recusa
