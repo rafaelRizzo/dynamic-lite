@@ -29,10 +29,12 @@ Dynamic Island para macOS: uma forma "líquida" que vive no notch e vira player 
 
 ## Instalar
 
-As Releases publicadas ainda são da versão anterior (Rust e Tauri). A versão em Go sai na [lista de Releases](https://github.com/rafaelRizzo/dynamic-lite/releases) com `.dmg` (macOS) e instalador (Windows). Os apps instalados recebem a atualização pelo próprio app.
+Baixe o instalador da versão mais recente em [Releases](https://github.com/rafaelRizzo/dynamic-lite/releases/latest). Os apps instalados recebem as atualizações pelo próprio app. Precisa do Spotify desktop instalado.
 
-1. Baixe o `.dmg` mais recente em [Releases](https://github.com/rafaelRizzo/dynamic-lite/releases/latest). Só Apple Silicon (M1 ou mais novo), macOS 12 ou mais novo.
-2. Abra o `.dmg` e arraste **Dynamic Lite** pra **Aplicativos**.
+### macOS
+
+1. Baixe o `.dmg`. Só Apple Silicon (M1 ou mais novo), macOS 12 ou mais novo.
+2. Abra o `.dmg` e arraste **Dynamic Lite** pra **Aplicativos**. Não abra o app de dentro do `.dmg`: copie antes.
 3. O app não é assinado pela Apple. Na primeira vez, rode no Terminal:
    ```bash
    xattr -cr "/Applications/Dynamic Lite.app"
@@ -41,7 +43,10 @@ As Releases publicadas ainda são da versão anterior (Rust e Tauri). A versão 
 4. Abra o app e aceite o pedido de **Automação → Spotify**.
 5. Ao dar play, aceite o pedido de **gravação de áudio do sistema** (macOS 14.2+): o equalizer passa a seguir a música. Negando, ele só anima em loop.
 
-Precisa do Spotify desktop instalado.
+### Windows
+
+1. Baixe o `-setup.exe` (Windows 10 ou 11, 64 bits) e execute.
+2. O instalador não é assinado: se o SmartScreen avisar, clique em **Mais informações** e **Executar assim mesmo**.
 
 ## Permissões
 
