@@ -26,6 +26,8 @@ type Reminder struct {
 	Text  string `json:"text"`
 	At    int64  `json:"at"` // epoch ms
 	Fired bool   `json:"fired"`
+	// "", daily, weekly ou weekdays; omitempty mantém o arquivo igual ao do app antigo
+	Repeat string `json:"repeat,omitempty"`
 }
 
 type schedulerData struct {
@@ -40,6 +42,9 @@ type Alert struct {
 	Body       *string `json:"body"`
 	Started    bool    `json:"started"`
 	ReminderID *int64  `json:"reminderId"`
+	Repeats    bool    `json:"repeats"`
+	App        string  `json:"app,omitempty"`   // kind message: WhatsApp, Discord
+	Count      int     `json:"count,omitempty"` // kind message: mensagens juntadas
 }
 
 type scheduler struct {
@@ -163,7 +168,10 @@ func (a *App) RemindersList() []Reminder {
 	return slices.Clone(a.sched.data.Reminders)
 }
 
-func (a *App) RemindersAdd(text string, at int64) ([]Reminder, error) {
+func (a *App) RemindersAdd(text string, at int64, repeat string) ([]Reminder, error) {
+	if !slices.Contains([]string{"", "daily", "weekly", "weekdays"}, repeat) {
+		return nil, errors.New("repetição desconhecida")
+	}
 	runes := []rune(strings.TrimSpace(text))
 	if len(runes) == 0 {
 		return nil, errors.New("texto vazio")
@@ -171,18 +179,26 @@ func (a *App) RemindersAdd(text string, at int64) ([]Reminder, error) {
 	text = string(runes[:min(len(runes), 120)])
 	return a.mutateReminders(func(d *schedulerData) {
 		d.NextID++
-		d.Reminders = append(d.Reminders, Reminder{ID: d.NextID, Text: text, At: at})
+		d.Reminders = append(d.Reminders, Reminder{ID: d.NextID, Text: text, At: at, Repeat: repeat})
 	}), nil
 }
 
-// RemindersSnooze adia: `minutes` a partir de agora.
+// RemindersSnooze adia: `minutes` a partir de agora. Lembrete repetido não sai do lugar: o adiamento é uma cópia avulsa.
 func (a *App) RemindersSnooze(id, minutes int64) []Reminder {
+	at := time.Now().UnixMilli() + min(max(minutes, 1), 24*60)*60_000
 	return a.mutateReminders(func(d *schedulerData) {
 		for i := range d.Reminders {
-			if d.Reminders[i].ID == id {
-				d.Reminders[i].At = time.Now().UnixMilli() + min(max(minutes, 1), 24*60)*60_000
-				d.Reminders[i].Fired = false
+			r := &d.Reminders[i]
+			if r.ID != id {
+				continue
 			}
+			if r.Repeat == "" {
+				r.At, r.Fired = at, false
+				return
+			}
+			d.NextID++
+			d.Reminders = append(d.Reminders, Reminder{ID: d.NextID, Text: r.Text, At: at})
+			return
 		}
 	})
 }
@@ -195,6 +211,19 @@ func (a *App) RemindersDone(id int64) []Reminder {
 }
 
 var phaseLabel = map[string]string{"focus": "foco", "short": "pausa curta", "long": "pausa longa"}
+
+// nextRepeat é a próxima ocorrência depois de `now`, no horário local (respeita horário de verão).
+func nextRepeat(at int64, repeat string, now int64) int64 {
+	t, n := time.UnixMilli(at).In(time.Local), time.UnixMilli(now)
+	for !t.After(n) || (repeat == "weekdays" && (t.Weekday() == time.Saturday || t.Weekday() == time.Sunday)) {
+		days := 1
+		if repeat == "weekly" {
+			days = 7
+		}
+		t = t.AddDate(0, 0, days)
+	}
+	return t.UnixMilli()
+}
 
 func pomodoroAlert(done, next string, started bool, nextMin int64) Alert {
 	title := "Pausa acabou"
@@ -253,9 +282,13 @@ func (a *App) tick() {
 	var reminders []Reminder
 	for i := range a.sched.data.Reminders {
 		if r := &a.sched.data.Reminders[i]; !r.Fired && r.At <= ms {
-			r.Fired = true
 			id, body := r.ID, "Lembrete"
-			alerts = append(alerts, Alert{Kind: "reminder", Title: r.Text, Body: &body, ReminderID: &id})
+			alerts = append(alerts, Alert{Kind: "reminder", Title: r.Text, Body: &body, ReminderID: &id, Repeats: r.Repeat != ""})
+			if r.Repeat != "" {
+				r.At = nextRepeat(r.At, r.Repeat, ms)
+			} else {
+				r.Fired = true
+			}
 			reminders = a.sched.data.Reminders
 		}
 	}

@@ -32,3 +32,12 @@ char *dlCalendarEvents(long long start, long long end); // JSON; liberar com fre
 
 char *dlClipboardFiles(void); // caminhos separados por '\n'; liberar com free
 bool dlClipboardPNG(const char *path);
+
+long long dlClipboardCount(void);
+void *dlClipboardImage(int maxDim, size_t *len); // PNG da imagem copiada (lado maior limitado a maxDim); NULL sem imagem ou se sigiloso; liberar com free
+long long dlClipboardSetPNG(const void *data, size_t len); // põe o PNG na área de transferência; devolve o novo contador
+char *dlClipboardText(void); // NULL sem texto ou se sigiloso; liberar com free
+
+char *dlNotifications(const char *path, long long after); // JSON; NULL se não abriu; liberar com free
+
+char *dlLocate(void); // JSON {lat,lon,name} ou {error}; bloqueia; liberar com free

@@ -53,6 +53,15 @@ type Settings struct {
 	ConvertSound         bool     `json:"convertSound"`
 	ShowShortcuts        bool     `json:"showShortcuts"`
 	Shortcuts            []string `json:"shortcuts"`
+	ShowClipboard        bool     `json:"showClipboard"`
+	ShowWeather          bool     `json:"showWeather"`
+	WeatherCity          string   `json:"weatherCity"`
+	WeatherLat           float64  `json:"weatherLat"`
+	WeatherLon           float64  `json:"weatherLon"`
+	ShowNotifications    bool     `json:"showNotifications"`
+	NotifyWhatsApp       bool     `json:"notifyWhatsApp"`
+	NotifyDiscord        bool     `json:"notifyDiscord"`
+	NotifyHideText       bool     `json:"notifyHideText"`
 }
 
 const maxShortcuts = 12
@@ -67,6 +76,7 @@ func defaultSettings() Settings {
 		ClaudeLiveLimits: true, ShowAgenda: true, CalendarLeadMin: 5, ShowPomodoro: true, FocusMin: 25,
 		ShortBreakMin: 5, LongBreakMin: 15, LongEvery: 4, Sfx: "Glass", SfxVolume: 0.8,
 		ShowBluetooth: true, ShowLyrics: true, ShowFiles: true, ConvertSound: true,
+		NotifyWhatsApp: true, NotifyDiscord: true,
 		Shortcuts: []string{"wifi", "bluetooth", "sound", "battery", "displays", "notifications"},
 	}
 }
@@ -110,6 +120,9 @@ func (s Settings) sanitized() Settings {
 		}
 	}
 	s.Shortcuts = shortcuts
+	city := []rune(strings.TrimSpace(s.WeatherCity))
+	s.WeatherCity = string(city[:min(len(city), 80)])
+	s.WeatherLat, s.WeatherLon = min(max(s.WeatherLat, -90), 90), min(max(s.WeatherLon, -180), 180)
 	return s
 }
 

@@ -132,6 +132,19 @@ export type Settings = {
   showShortcuts: boolean;
   /** ids de `panels/shortcuts/catalog.ts`, na ordem da grade */
   shortcuts: string[];
+  /** histórico dos últimos textos copiados, só na memória */
+  showClipboard: boolean;
+  showWeather: boolean;
+  /** nome escolhido na busca; as coordenadas vêm junto */
+  weatherCity: string;
+  weatherLat: number;
+  weatherLon: number;
+  /** avisa mensagens do WhatsApp e do Discord lendo as notificações do macOS (precisa de Acesso Total ao Disco) */
+  showNotifications: boolean;
+  notifyWhatsApp: boolean;
+  notifyDiscord: boolean;
+  /** mostra "Nova mensagem" em vez do texto */
+  notifyHideText: boolean;
 };
 
 export type PomodoroPhase = "focus" | "short" | "long";
@@ -149,14 +162,44 @@ export type PomodoroState = {
 
 /** Aviso que a Island abre sozinha pra mostrar. */
 export type Alert = {
-  kind: "pomodoro" | "reminder" | "event";
+  kind: "pomodoro" | "reminder" | "event" | "message";
   title: string;
   body: string | null;
   /** Pomodoro: a próxima fase já começou (auto-iniciar) */
   started: boolean;
   /** Lembrete: pra adiar ou concluir */
   reminderId: number | null;
+  /** Lembrete repetido: o aviso só oferece adiar, concluir apagaria a série */
+  repeats: boolean;
+  /** Mensagem: app de origem e quantas foram juntadas neste aviso */
+  app?: string;
+  count?: number;
 };
+
+export type WeatherHour = { time: string; temp: number; code: number; rain: number; mm: number };
+export type Weather = {
+  city: string;
+  temp: number;
+  feels: number;
+  /** código WMO da Open-Meteo */
+  code: number;
+  day: boolean;
+  humidity: number;
+  wind: number;
+  min: number;
+  max: number;
+  /** maior chance de chuva do dia (%) e total previsto (mm) */
+  rainChance: number;
+  rainMm: number;
+  hours: WeatherHour[];
+};
+
+export type Place = { label: string; lat: number; lon: number };
+
+/** Texto copiado, ou imagem (miniatura em data URL, text vazio). */
+export type ClipItem = { id: number; text: string; image?: string };
+
+export type NotificationsStatus = "off" | "ok" | "needs-access" | "unreadable";
 
 export type Reminder = {
   id: number;
@@ -165,6 +208,7 @@ export type Reminder = {
   at: number;
   /** o aviso já foi dado; fica na lista até ser concluído */
   fired: boolean;
+  repeat?: "daily" | "weekly" | "weekdays";
 };
 
 export type CalendarAccess = "undetermined" | "granted" | "denied";
@@ -272,7 +316,7 @@ export const native = {
   /** pula a fase atual, sem som */
   pomodoroSkip: () => invoke<PomodoroState>("PomodoroSkip"),
   remindersList: () => invoke<Reminder[]>("RemindersList"),
-  remindersAdd: (text: string, at: number) => invoke<Reminder[]>("RemindersAdd", text, at),
+  remindersAdd: (text: string, at: number, repeat = "") => invoke<Reminder[]>("RemindersAdd", text, at, repeat),
   remindersSnooze: (id: number, minutes: number) => invoke<Reminder[]>("RemindersSnooze", id, minutes),
   /** concluir e apagar são a mesma coisa */
   remindersDone: (id: number) => invoke<Reminder[]>("RemindersDone", id),
@@ -281,6 +325,14 @@ export const native = {
   calendarRequestAccess: () => invoke<CalendarAccess>("CalendarRequestAccess"),
   calendarEvents: (start: number, end: number) => invoke<CalendarEvent[]>("CalendarEvents", start, end),
   /** `dayStart`: meia-noite local, epoch ms */
+  weatherLocate: () => invoke<Place>("WeatherLocate"),
+  weatherSearch: (query: string) => invoke<Place[]>("WeatherSearch", query),
+  weatherGet: () => invoke<Weather>("WeatherGet"),
+  clipboardList: () => invoke<ClipItem[]>("ClipboardList"),
+  clipboardCopy: (id: number) => invoke<void>("ClipboardCopy", id),
+  clipboardClear: () => invoke<void>("ClipboardClear"),
+  openMessageApp: (name: string) => invoke<void>("OpenMessageApp", name),
+  notificationsStatus: () => invoke<NotificationsStatus>("NotificationsStatus"),
   bluetoothBatteries: () => invoke<BluetoothBattery[]>("BluetoothBatteries"),
   claudeUsage: (dayStart: number) => invoke<ClaudeUsage>("ClaudeUsage", dayStart),
   listSounds: () => invoke<string[]>("ListSounds"),
@@ -337,6 +389,7 @@ export const native = {
   onSettings: on<Settings>("settings://changed"),
   onPomodoro: on<PomodoroState>("pomodoro://state"),
   onReminders: on<Reminder[]>("reminders://changed"),
+  onClipboard: on<ClipItem[]>("clipboard://changed"),
   onAlert: on<Alert>("alert://fired"),
   onUpdate: on<UpdateInfo | null>("update://available"),
   onUpdateInstalling: on<null>("update://installing"),

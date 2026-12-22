@@ -153,11 +153,11 @@ export function Island({ notch, activities, panels, forced, hovered, settings, p
 
   // Glass sem suporte nativo cai pra Translucent (ADR 0004)
   const style = settings.style === "glass" && !platform.glassSupported ? "translucent" : settings.style;
-  const glassOpen = style === "glass" && mode === "expanded";
+  const glassOpen = style === "glass" && mode !== "idle";
   const hideIdle = !notch.hasNotch && settings.hideIdleWithoutNotch;
 
   const shape = shapeFor(mode, notch, expandedSize, hideIdle);
-  // no Glass o preto recua pro Notch (ou some, sem Notch) e o vidro nativo assume a forma do Expanded
+  // no Glass o preto recua pro Notch (ou some, sem Notch) e o vidro nativo assume a forma do Compact e do Expanded
   const pill = glassOpen ? (notch.hasNotch ? shapeFor("idle", notch, expandedSize, false) : HIDDEN(notch)) : shape;
   // de onde o vidro nasce e pra onde volta
   const rest = shapeFor(hasCompact ? "compact" : "idle", notch, expandedSize, hideIdle);
@@ -208,8 +208,8 @@ export function Island({ notch, activities, panels, forced, hovered, settings, p
       <div className="compact-slot">{slots.right}</div>
     </div>
   );
-  const pillContent = mode === "compact" ? compactContent : mode === "expanded" && !glassOpen ? expandedContent : null;
-  const glassContent = glassOpen ? expandedContent : null;
+  const pillContent = glassOpen ? null : mode === "compact" ? compactContent : mode === "expanded" ? expandedContent : null;
+  const glassContent = glassOpen ? (mode === "expanded" ? expandedContent : compactContent) : null;
 
   // Themed pinta Compact e Expanded; Idle continua preto (é só o Notch)
   const themeSource = mode === "expanded" ? panel?.theme : activities.find((a) => a.theme)?.theme;
@@ -261,11 +261,11 @@ export function Island({ notch, activities, panels, forced, hovered, settings, p
         </motion.div>
       </motion.div>
 
-      {/* conteúdo do Expanded no Glass: o vidro em si é nativo, atrás do webview */}
+      {/* conteúdo do Compact e do Expanded no Glass: o vidro em si é nativo, atrás do webview */}
       <AnimatePresence>
         {glassContent && (
           <motion.div
-            key="glass-content"
+            key={`glass-${mode}`}
             className="glass-content"
             style={{ width: shape.width, height: shape.height, left: `calc(50% - ${shape.width / 2}px)` }}
             initial={{ opacity: 0, filter: "blur(8px)", scale: 0.94 }}

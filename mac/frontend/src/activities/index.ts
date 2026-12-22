@@ -1,10 +1,12 @@
 import type { Settings } from "../lib/native";
 import { useAgendaPanel } from "../panels/agenda";
 import { useBluetoothPanel } from "../panels/bluetooth";
+import { useClipboardPanel } from "../panels/clipboard";
 import { useClaudePanel } from "../panels/claude";
 import { useFilesPanel } from "../panels/files";
 import { usePomodoroFeature } from "../panels/pomodoro";
 import { useShortcutsPanel } from "../panels/shortcuts";
+import { useWeatherPanel } from "../panels/weather";
 import { useNowPlayingFeature } from "./now-playing";
 import { useSystemAudioFeature } from "./system-audio";
 import { useUpdateFeature } from "./update";
@@ -24,8 +26,10 @@ export function useIslandContent(settings: Settings, updateSettings: (patch: Par
   const bluetooth = useBluetoothPanel(settings);
   const shortcuts = useShortcutsPanel(settings);
   const files = useFilesPanel(settings);
+  const weather = useWeatherPanel(settings);
+  const clipboard = useClipboardPanel(settings);
   return {
     activities: [pomodoro.activity, nowPlaying.activity, systemAudio.activity, update.activity].filter((a): a is Activity => a !== null),
-    panels: [nowPlaying.panel, systemAudio.panel, agenda, pomodoro.panel, claude, bluetooth, shortcuts, files, update.panel].filter((p): p is Panel => p !== null),
+    panels: [nowPlaying.panel, systemAudio.panel, agenda, pomodoro.panel, claude, bluetooth, weather, clipboard, shortcuts, files, update.panel].filter((p): p is Panel => p !== null),
   };
 }

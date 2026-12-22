@@ -2,7 +2,7 @@ package main
 
 /*
 #cgo CFLAGS: -x objective-c -fobjc-arc
-#cgo LDFLAGS: -framework Cocoa -framework WebKit -framework EventKit -framework QuartzCore
+#cgo LDFLAGS: -lsqlite3 -framework Cocoa -framework WebKit -framework EventKit -framework CoreLocation -framework QuartzCore
 #include <stdlib.h>
 #include "native_darwin.h"
 */

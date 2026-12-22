@@ -32,6 +32,10 @@
   <true/>
   <key>NSAppleEventsUsageDescription</key>
   <string>Dynamic Lite controla o Spotify para mostrar e comandar a música tocando e lê o título da aba do navegador que está tocando áudio.</string>
+  <key>NSLocationUsageDescription</key>
+  <string>Dynamic Lite usa a sua localização aproximada só para mostrar o clima da sua cidade.</string>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>Dynamic Lite usa a sua localização aproximada só para mostrar o clima da sua cidade.</string>
   <key>NSCalendarsFullAccessUsageDescription</key>
   <string>Dynamic Lite mostra seus eventos do Calendário e avisa antes de começarem. Nada sai do seu Mac.</string>
   <key>NSCalendarsUsageDescription</key>
