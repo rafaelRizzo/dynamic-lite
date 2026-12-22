@@ -4,4 +4,4 @@ Antes a Island mostrava uma Activity por vez e nem abria sem ela. Agora há duas
 
 - Dividir o Compact em dois Slots deixa música e Pomodoro visíveis juntos, em vez de um esconder o outro.
 - Uma tela única com tudo empilhado foi descartada por ficar enorme; gesto lateral por ser pouco descobrível.
-- A janela passou de 500x260 para 500x340 (ADR 0003): a forma anima dentro dela e a área extra é click-through.
+- A janela passou de 500x260 para 500x340 (ADR 0003): a forma anima dentro dela e a área extra é click-through. Depois passou a 780x500, para caber a prévia de imagem da área de transferência.

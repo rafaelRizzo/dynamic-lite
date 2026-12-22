@@ -22,11 +22,14 @@ Nada foi executado num Windows: o código compila e a lógica portátil tem test
 - Spotify (faixa, capa, posição, controles, volume) e mídia de navegador
 - equalizer (áudio do sistema e troca de dispositivo de saída)
 - bateria Bluetooth, sons, arrastar e colar arquivos, uso do Claude, bandeja, iniciar com o Windows
+- conversor de áudio (ADR 0013): abrir MP3, M4A, OGG e gravar MP3 usam o Media Foundation; o teste roda no CI
+- histórico da área de transferência (copiar texto e imagem, e colar de volta a imagem), clima e lembretes repetidos
 
 ## Falta
 
-- Conversor de áudio: o macOS decodifica com o `afconvert` (não existe no Windows; a versão anterior usava
-  symphonia) e codifica com LAME e libgsm, em C. O botão fica escondido
+- Avisos de mensagens (WhatsApp, Discord): o Windows só entrega notificações a app com identidade de pacote
+- Clima: botão "Usar minha localização" (a cidade é escolhida pela busca)
+- Estilo Vidro (Liquid Glass é do macOS)
 - Bateria Bluetooth usa outra API que a versão anterior: aparelho LE pareado e desligado não aparece na lista
 - Agenda do Calendário: sem API para app sem identidade de pacote, como na versão anterior (só lembretes)
 - Trocar o identificador

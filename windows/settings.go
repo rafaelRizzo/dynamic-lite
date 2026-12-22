@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 // Settings: fonte da verdade no Go, JSON em %AppData%, aplicadas na hora.
@@ -54,9 +55,14 @@ type Settings struct {
 	// tamanho da Island inteira, 0.7-1.6 (1 = padrão)
 	IslandScale float64 `json:"islandScale"`
 	// trocar de aba com 2 dedos no touchpad (ou Shift + roda), tratado no frontend
-	SwipeTabs   bool     `json:"swipeTabs"`
-	InvertSwipe bool     `json:"invertSwipe"`
-	Shortcuts   []string `json:"shortcuts"`
+	SwipeTabs     bool     `json:"swipeTabs"`
+	InvertSwipe   bool     `json:"invertSwipe"`
+	Shortcuts     []string `json:"shortcuts"`
+	ShowClipboard bool     `json:"showClipboard"`
+	ShowWeather   bool     `json:"showWeather"`
+	WeatherCity   string   `json:"weatherCity"`
+	WeatherLat    float64  `json:"weatherLat"`
+	WeatherLon    float64  `json:"weatherLon"`
 }
 
 const maxShortcuts = 12
@@ -114,6 +120,9 @@ func (s Settings) sanitized() Settings {
 		}
 	}
 	s.Shortcuts = shortcuts
+	city := []rune(strings.TrimSpace(s.WeatherCity))
+	s.WeatherCity = string(city[:min(len(city), 80)])
+	s.WeatherLat, s.WeatherLon = min(max(s.WeatherLat, -90), 90), min(max(s.WeatherLon, -180), 180)
 	return s
 }
 

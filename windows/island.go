@@ -36,6 +36,7 @@ type App struct {
 	mu       sync.Mutex // protege layout e settings
 	layout   layout
 	settings Settings
+	clip     clipboardHistory
 }
 
 // start roda uma vez, quando a janela da Island já existe.
@@ -59,6 +60,7 @@ func (a *App) start() {
 		func() int { return a.currentSettings().EqualizerFps }, emit)
 	go a.media.watch(a.eq.audible.Load, emit)
 	go a.runUpdateChecker()
+	go a.watchClipboard()
 }
 
 func (a *App) currentSettings() Settings {
@@ -86,7 +88,7 @@ func (a *App) reposition() {
 	}
 	a.mu.Unlock()
 
-	// a janela e o zoom crescem juntos: o frontend continua desenhando em 780x340 px. O WebView não aceita
+	// a janela e o zoom crescem juntos: o frontend continua desenhando em 780x500 px. O WebView não aceita
 	// zoom abaixo de 1 em janela sem borda, então a redução é feita pelo frontend (App.tsx)
 	if moved {
 		a.window.SetZoom(max(s.IslandScale, 1))
@@ -153,8 +155,8 @@ func (a *App) openSettings() {
 	a.app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:                "settings",
 		Title:               "Ajustes do Dynamic Lite",
-		Width:               500,
-		Height:              640,
+		Width:               780,
+		Height:              580,
 		DisableResize:       true,
 		MaximiseButtonState: application.ButtonDisabled,
 		URL:                 "/?view=settings",

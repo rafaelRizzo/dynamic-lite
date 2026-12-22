@@ -6,6 +6,7 @@ import (
 	"golang.org/x/crypto/blake2b"
 	"slices"
 	"testing"
+	"time"
 )
 
 func TestPomodoroCycle(t *testing.T) {
@@ -111,5 +112,106 @@ func TestUpdateSignatureAndVersion(t *testing.T) {
 func TestShelfPrefix(t *testing.T) {
 	if trimShelfID("19a2b3c4d5e1-19a2b3c4d5e2-som.wav") != "som.wav" || trimShelfID("meu-audio.wav") != "meu-audio.wav" {
 		t.Fatal("prefixo da prateleira")
+	}
+}
+
+func TestNextRepeat(t *testing.T) {
+	at := func(d, h int) int64 { return time.Date(2026, 10, d, h, 0, 0, 0, time.Local).UnixMilli() }
+	// 11/10/2026 é domingo, 18h
+	now := at(11, 18)
+	for _, c := range []struct {
+		from   int64
+		repeat string
+		want   int64
+	}{
+		{at(11, 9), "daily", at(12, 9)},
+		{at(11, 19), "daily", at(11, 19)}, // ainda no futuro: não anda
+		{at(1, 9), "weekly", at(15, 9)},   // quinta, perdeu várias: cai na próxima quinta
+		{at(11, 8), "weekdays", at(12, 8)},
+		{at(16, 8), "weekdays", at(16, 8)}, // sexta futura
+	} {
+		if got := nextRepeat(c.from, c.repeat, now); got != c.want {
+			t.Errorf("nextRepeat(%v) = %v, quer %v", c.repeat, time.UnixMilli(got), time.UnixMilli(c.want))
+		}
+	}
+	// sexta 17h repete na segunda
+	if got := time.UnixMilli(nextRepeat(at(16, 17), "weekdays", at(16, 18))); got.Weekday() != time.Monday {
+		t.Errorf("sexta repetiu em %v", got.Weekday())
+	}
+}
+
+func TestWeatherHours(t *testing.T) {
+	var f forecastResponse
+	f.Current.Time = "2026-12-20T14:15"
+	f.Hourly.Time = []string{"2026-12-20T13:00", "2026-12-20T14:00", "2026-12-20T15:00", "2026-12-20T16:00"}
+	f.Hourly.Temp, f.Hourly.Code, f.Hourly.Rain = []float64{1, 2, 3, 4}, []int{0, 0, 3, 61}, []int{0, 0, 10, 80}
+	f.Hourly.Mm = []float64{0, 0, 0.2, 3.4}
+	f.Daily.Max, f.Daily.Min = []float64{30}, []float64{20}
+	f.Daily.Chance, f.Daily.Sum = []int{80}, []float64{3.6}
+	w := f.toWeather("X")
+	if len(w.Hours) != 2 || w.Hours[0].Time != "15:00" || w.Hours[1].Rain != 80 || w.Hours[1].Mm != 3.4 || w.Max != 30 || w.RainChance != 80 || w.RainMm != 3.6 {
+		t.Errorf("clima inesperado: %+v", w)
+	}
+}
+
+func TestClipboardHistory(t *testing.T) {
+	var h clipboardHistory
+	h.add("a")
+	h.add("b")
+	got := h.add("a")
+	if len(got) != 2 || got[0].Text != "a" || got[1].Text != "b" {
+		t.Errorf("repetido não subiu ao topo: %+v", got)
+	}
+	for i := range 20 {
+		got = h.add(string(rune('A' + i)))
+	}
+	if len(got) != clipboardMax {
+		t.Errorf("limite = %d, quer %d", len(got), clipboardMax)
+	}
+	if got[0].Text != "T" || got[clipboardMax-1].Text != "K" {
+		t.Errorf("quem sai deve ser o mais antigo: %+v", got)
+	}
+}
+
+func TestClipboardRemove(t *testing.T) {
+	var h clipboardHistory
+	first := h.add("a")[0].ID
+	h.add("b")
+	if got := h.add("a"); got[0].ID != first {
+		t.Errorf("repetido trocou de ID: %d, quer %d", got[0].ID, first)
+	}
+	if got := h.remove(first); len(got) != 1 || got[0].Text != "b" {
+		t.Errorf("remove apagou o item errado: %+v", got)
+	}
+	if got := h.remove(999); len(got) != 1 {
+		t.Errorf("ID inexistente mexeu na lista: %+v", got)
+	}
+	if got := h.remove(h.list()[0].ID); got == nil || len(got) != 0 {
+		t.Errorf("apagar o último deve dar lista vazia, não nil: %v", got)
+	}
+}
+
+func TestClipboardListNeverNil(t *testing.T) {
+	var h clipboardHistory
+	if h.list() == nil {
+		t.Error("lista vazia virou nil (null no JSON derruba a tela)")
+	}
+	h.add("a")
+	h.clear()
+	if h.list() == nil {
+		t.Error("lista limpa virou nil")
+	}
+}
+
+func TestClipboardImages(t *testing.T) {
+	var h clipboardHistory
+	h.add("texto")
+	h.addImage([]byte("png-a"), []byte("t"))
+	got := h.addImage([]byte("png-a"), []byte("t"))
+	if len(got) != 2 || got[0].Image == "" || got[1].Text != "texto" {
+		t.Fatalf("imagem repetida deve subir sem duplicar: %+v", got)
+	}
+	if e, ok := h.find(got[0].ID); !ok || string(e.png) != "png-a" {
+		t.Errorf("find não devolveu o PNG completo")
 	}
 }

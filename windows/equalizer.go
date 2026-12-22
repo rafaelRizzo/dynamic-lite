@@ -12,6 +12,8 @@ import (
 const (
 	// variação mínima (0-1) em alguma barra pra valer um novo evento
 	minDelta = 0.015
+	// repete o último nível nesse intervalo, menor que o LIVE_TIMEOUT do frontend (400 ms)
+	levelsHeartbeat = 200 * time.Millisecond
 	// sem captura (nenhuma saída, device trocado): tenta de novo
 	tapRetry = 5 * time.Second
 	// com a fonte Sistema ligada, de quanto em quanto tempo se olha se a captura ainda está viva
@@ -164,6 +166,7 @@ func (e *equalizer) run(systemEnabled func() bool, fps func() int, emit func(eve
 		source    audioSource
 		sent      [4]float32
 		lastHeard time.Time
+		lastSent  time.Time
 		first     bool
 		control   = time.NewTimer(0)
 		frame     = time.NewTimer(time.Hour)
@@ -211,8 +214,8 @@ func (e *equalizer) run(systemEnabled func() bool, fps func() int, emit func(eve
 			if source == systemSource {
 				setAudible(audible)
 			}
-			if !lastHeard.IsZero() && (first || changed(bands, sent)) {
-				sent, first = bands, false
+			if !lastHeard.IsZero() && (first || changed(bands, sent) || time.Since(lastSent) >= levelsHeartbeat) {
+				sent, first, lastSent = bands, false, time.Now()
 				emit("equalizer://levels", bands)
 			}
 			next := time.Second / time.Duration(fps())

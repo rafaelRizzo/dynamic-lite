@@ -28,4 +28,6 @@ export type Panel = {
   extraWidth?: number;
   /** Fora da barra de abas: só aparece quando forçado (ex.: Alert). */
   hidden?: boolean;
+  /** Esconde a barra de abas e usa só o tamanho deste painel (ex.: prévia de imagem). */
+  solo?: boolean;
 };

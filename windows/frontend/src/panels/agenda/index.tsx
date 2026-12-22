@@ -10,7 +10,7 @@ import { addDays, GRID_DAYS, gridStart, itemsOf, sameDay, startOfDay, useAgenda 
 
 const WIDTH = 440;
 const HEIGHT = 172;
-const HINT = "20m ligar · 15:30 reunião · amanhã 9h pagar";
+const HINT = "20m ligar · 15:30 reunião · amanhã 9h pagar · todo dia 9h treino";
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
 
 const time = (ms: number) => new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -57,7 +57,7 @@ function Expanded({ topInset }: { topInset: number }) {
     if (!text.trim()) return;
     const parsed = parseReminder(text, new Date(), sameDay(selected, today) ? undefined : selected);
     if (!parsed) return setInvalid(true);
-    native.remindersAdd(parsed.text, parsed.at).then(() => setText(""));
+    native.remindersAdd(parsed.text, parsed.at, parsed.repeat).then(() => setText(""));
   };
 
   return (
@@ -98,9 +98,9 @@ function Expanded({ topInset }: { topInset: number }) {
           {items.map((it, i) => (
             <motion.li key={`${selected}-${it.key}`} {...rise(i)} className="ag-row" data-overdue={it.kind === "reminder" && it.overdue}>
               <span className="ag-time">{it.kind === "event" && it.allDay ? "dia todo" : time(it.at)}</span>
-              <span className="ag-title" data-tip={it.title} data-tip-overflow>{it.title}</span>
+              <span className="ag-title" data-tip={it.title} data-tip-overflow>{it.kind === "reminder" && it.repeat ? "↻ " : ""}{it.title}</span>
               {it.kind === "reminder" ? (
-                <button className="ag-check" data-tip="Concluir" aria-label="Concluir" onClick={() => native.remindersDone(it.id)}>✓</button>
+                <button className="ag-check" data-tip={it.repeat ? "Apagar a repetição" : "Concluir"} aria-label={it.repeat ? "Apagar a repetição" : "Concluir"} onClick={() => native.remindersDone(it.id)}>✓</button>
               ) : (
                 <span className="ag-dot" />
               )}

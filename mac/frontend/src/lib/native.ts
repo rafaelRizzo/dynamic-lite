@@ -132,7 +132,7 @@ export type Settings = {
   showShortcuts: boolean;
   /** ids de `panels/shortcuts/catalog.ts`, na ordem da grade */
   shortcuts: string[];
-  /** histórico dos últimos textos copiados, só na memória */
+  /** histórico dos últimos textos e imagens copiados, só na memória */
   showClipboard: boolean;
   showWeather: boolean;
   /** nome escolhido na busca; as coordenadas vêm junto */
@@ -330,6 +330,9 @@ export const native = {
   weatherGet: () => invoke<Weather>("WeatherGet"),
   clipboardList: () => invoke<ClipItem[]>("ClipboardList"),
   clipboardCopy: (id: number) => invoke<void>("ClipboardCopy", id),
+  clipboardRemove: (id: number) => invoke<void>("ClipboardRemove", id),
+  /** imagem completa como data URL; vazio se o item já saiu do histórico */
+  clipboardImage: (id: number) => invoke<string>("ClipboardImage", id),
   clipboardClear: () => invoke<void>("ClipboardClear"),
   openMessageApp: (name: string) => invoke<void>("OpenMessageApp", name),
   notificationsStatus: () => invoke<NotificationsStatus>("NotificationsStatus"),

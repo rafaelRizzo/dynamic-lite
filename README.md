@@ -48,6 +48,8 @@ Baixe o instalador da versão mais recente em [Releases](https://github.com/rafa
 1. Baixe o `-setup.exe` (Windows 10 ou 11, 64 bits) e execute.
 2. O instalador não é assinado: se o SmartScreen avisar, clique em **Mais informações** e **Executar assim mesmo**.
 
+No Windows não há avisos de mensagens, Agenda do Calendário, localização no clima nem o estilo Vidro (ver [`windows/`](windows/README.md)).
+
 ## Permissões
 
 O macOS pergunta cada uma na hora em que o recurso é usado. Só a de Automação é necessária pra música; as outras liberam recursos opcionais, e negar uma só desliga o recurso dela.
@@ -97,7 +99,7 @@ Clique direito na Island → **Ajustes…**. Tudo vale na hora, sem reiniciar.
 | | Esconder no Mission Control | Não cobre a barra de mesas no topo |
 | | Esconder sem música | Só em telas sem notch |
 | Abas extras | Clima | Cidade à sua escolha, temperatura e próximas 6 horas |
-| | Área de transferência | Últimos 10 textos copiados, só na memória |
+| | Área de transferência | Últimos 10 textos e imagens copiados, com prévia da imagem e opção de apagar, só na memória |
 | | Mensagens | WhatsApp e Discord avisam na Island (precisa de Acesso Total ao Disco); dá pra esconder o texto |
 | Atualizações | Verificar automaticamente | Ao abrir e uma vez por dia; botão "Verificar agora" |
 | Sistema | Iniciar com o macOS | |

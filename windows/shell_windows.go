@@ -23,9 +23,104 @@ var (
 	moveMemory     = kernel32.NewProc("RtlMoveMemory")
 )
 
+var (
+	clipboardSequence = user32.NewProc("GetClipboardSequenceNumber")
+	emptyClipboard    = user32.NewProc("EmptyClipboard")
+	setClipboardData  = user32.NewProc("SetClipboardData")
+	formatAvailable   = user32.NewProc("IsClipboardFormatAvailable")
+	globalAlloc       = kernel32.NewProc("GlobalAlloc")
+	globalFree        = kernel32.NewProc("GlobalFree")
+)
+
+func clipboardCount() int64 {
+	n, _, _ := clipboardSequence.Call()
+	return int64(n)
+}
+
+func clipboardFormat(name string) uintptr {
+	p, _ := windows.UTF16PtrFromString(name)
+	id, _, _ := registerFormat.Call(uintptr(unsafe.Pointer(p)))
+	return id
+}
+
+// clipboardContent devolve o texto copiado ou a imagem como PNG. Vazio se o app de origem marcou a cópia
+// como fora de históricos (gerenciadores de senha).
+// ok = false: outro programa está com a área de transferência aberta, tentar de novo.
+func clipboardContent() (text string, image []byte, ok bool) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	if opened, _, _ := openClipboard.Call(0); opened == 0 {
+		return "", nil, false
+	}
+	defer closeClipboard.Call()
+	if has, _, _ := formatAvailable.Call(clipboardFormat("ExcludeClipboardContentFromMonitorProcessing")); has != 0 {
+		return "", nil, true
+	}
+	if h, _, _ := getClipboard.Call(clipboardFormat("CanIncludeInClipboardHistory")); h != 0 {
+		if v := globalBytes(h); len(v) >= 4 && v[0]|v[1]|v[2]|v[3] == 0 {
+			return "", nil, true
+		}
+	}
+	if h, _, _ := getClipboard.Call(cfUnicodeText); h != 0 {
+		raw := globalBytes(h)
+		u := make([]uint16, len(raw)/2)
+		for i := range u {
+			u[i] = uint16(raw[2*i]) | uint16(raw[2*i+1])<<8
+		}
+		return windows.UTF16ToString(u), nil, true
+	}
+	if h, _, _ := getClipboard.Call(clipboardFormat("PNG")); h != 0 {
+		return "", globalBytes(h), true
+	}
+	if h, _, _ := getClipboard.Call(cfDIB); h != 0 {
+		return "", dibToPNG(globalBytes(h)), true
+	}
+	return "", nil, true
+}
+
+func putClipboard(format uintptr, data []byte) {
+	if len(data) == 0 {
+		return
+	}
+	const gmemMoveable = 2
+	h, _, _ := globalAlloc.Call(gmemMoveable, uintptr(len(data)))
+	if h == 0 {
+		return
+	}
+	p, _, _ := globalLock.Call(h)
+	if p == 0 {
+		globalFree.Call(h)
+		return
+	}
+	moveMemory.Call(p, uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)))
+	globalUnlock.Call(h)
+	// aceito, o bloco passa a ser do Windows
+	if ok, _, _ := setClipboardData.Call(format, h); ok == 0 {
+		globalFree.Call(h)
+	}
+}
+
+// setClipboardPNG copia a imagem (PNG e DIB) e devolve o contador da área de transferência depois da cópia.
+func setClipboardPNG(png []byte) int64 {
+	dib := pngToDIB(png)
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	// EmptyClipboard exige uma janela dona: sem ela o SetClipboardData falha
+	owner := windows.GetForegroundWindow()
+	if ok, _, _ := openClipboard.Call(uintptr(owner)); ok == 0 {
+		return -1
+	}
+	emptyClipboard.Call()
+	putClipboard(clipboardFormat("PNG"), png)
+	putClipboard(cfDIB, dib)
+	closeClipboard.Call()
+	return clipboardCount()
+}
+
 const (
-	cfDIB   = 8
-	cfHDrop = 15
+	cfDIB         = 8
+	cfUnicodeText = 13
+	cfHDrop       = 15
 )
 
 // reveal abre o Explorer com o arquivo selecionado. A linha de comando é montada à mão porque o Explorer

@@ -6,10 +6,10 @@ import type { Panel } from "./types";
 
 const ALERT_MS = 8000;
 const SIZE = { width: 340, height: 96 };
-
 function Expanded({ alert, topInset, onDismiss }: { alert: Alert; topInset: number; onDismiss: () => void }) {
   const startNext = alert.kind === "pomodoro" && !alert.started;
   const reminderId = alert.kind === "reminder" ? alert.reminderId : null;
+  const repeats = alert.repeats;
   return (
     <div className="al-expanded" style={{ paddingTop: topInset }}>
       <div className="al-head">
@@ -35,12 +35,12 @@ function Expanded({ alert, topInset, onDismiss }: { alert: Alert; topInset: numb
             <motion.button
               className="up-btn up-btn-primary"
               onClick={() => {
-                native.remindersDone(reminderId);
+                if (!repeats) native.remindersDone(reminderId);
                 onDismiss();
               }}
               whileTap={{ scale: 0.94 }}
             >
-              Concluir
+              {repeats ? "Ok" : "Concluir"}
             </motion.button>
           </>
         ) : (
@@ -71,7 +71,12 @@ function Expanded({ alert, topInset, onDismiss }: { alert: Alert; topInset: numb
  */
 export function useAlertPanel(hovered: boolean): Panel | null {
   const [queue, setQueue] = useState<Alert[]>([]);
-  useEffect(() => subscribe(native.onAlert((a) => setQueue((q) => [...q, a]))), []);
+  useEffect(
+    () =>
+      subscribe(
+        native.onAlert((a) => setQueue((q) => [...q, a]))),
+    [],
+  );
 
   const current = queue[0];
   const dismiss = useCallback(() => setQueue((q) => q.slice(1)), []);

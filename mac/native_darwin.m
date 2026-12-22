@@ -13,20 +13,23 @@ static const double kFallbackBarHeight = 24;
 
 static BOOL acceptsFirstMouse(id self, SEL _cmd, NSEvent *event) { return YES; }
 
-// sem isso o primeiro clique com outro app em foco só foca a janela, sem acionar o botão
-static void acceptFirstClick(NSView *view) {
+// sem isso, com outro app em foco, o primeiro clique só foca a janela e o webview não recebe o movimento do
+// mouse (dicas e hover só funcionariam depois de clicar na Island)
+static void acceptUnfocusedMouse(NSView *view) {
 	if ([view isKindOfClass:WKWebView.class]) {
 		class_replaceMethod(object_getClass(view), @selector(acceptsFirstMouse:), (IMP)acceptsFirstMouse, "c@:@");
+		NSTrackingAreaOptions options = NSTrackingMouseMoved | NSTrackingActiveAlways | NSTrackingInVisibleRect;
+		[view addTrackingArea:[[NSTrackingArea alloc] initWithRect:NSZeroRect options:options owner:view userInfo:nil]];
 		return;
 	}
-	for (NSView *child in view.subviews) acceptFirstClick(child);
+	for (NSView *child in view.subviews) acceptUnfocusedMouse(child);
 }
 
 void dlConfigureWindow(void *window) {
 	NSWindow *win = (__bridge NSWindow *)window;
 	win.level = NSMainMenuWindowLevel + 3;
 	win.hasShadow = NO;
-	acceptFirstClick(win.contentView);
+	acceptUnfocusedMouse(win.contentView);
 	// seletores de janela (AltTab e afins) descartam AXFloatingWindow antes de qualquer outra regra
 	win.accessibilitySubrole = NSAccessibilityFloatingWindowSubrole;
 }

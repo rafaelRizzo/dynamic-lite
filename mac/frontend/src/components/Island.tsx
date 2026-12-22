@@ -127,7 +127,7 @@ export function Island({ notch, activities, panels, forced, hovered, settings, p
 
   const tabs = panels.filter((p) => !p.hidden);
   const panel = forced ?? tabs.find((p) => p.id === tab) ?? tabs[0] ?? null;
-  const showTabs = !forced && tabs.length > 1;
+  const showTabs = !forced && !panel?.solo && tabs.length > 1;
   // pra que lado a aba nova está em relação à anterior (aviso forçado não conta)
   const index = forced ? -1 : tabs.findIndex((p) => p.id === panel?.id);
   const lastIndex = useRef(index);

@@ -3,7 +3,7 @@ package main
 // Tamanho da janela em px lógicos: cabe a Island Expanded; a forma anima dentro dela (ADR 0003).
 const (
 	windowWidth  = 780
-	windowHeight = 340
+	windowHeight = 500
 	// folga ao redor da Hit Region pra o hover não "piscar" na borda
 	hitPadding = 6.0
 	// o Windows não tem Notch: a Island em repouso é uma barra fina

@@ -3,7 +3,7 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 
 /** Espera antes da primeira dica; depois de uma aberta, as vizinhas aparecem na hora. */
-const DELAY_MS = 120;
+const DELAY_MS = 30;
 const GRACE_MS = 500;
 /** Folga pra fechar: atravessar o vão até o botão vizinho desliza a dica em vez de piscar. */
 const CLOSE_MS = 50;
@@ -11,11 +11,11 @@ const CLOSE_MS = 50;
 const GAP = 8;
 const MARGIN = 6;
 
-const OPEN = { type: "spring", stiffness: 520, damping: 30, opacity: { duration: 0.12 } } as const;
+const OPEN = { type: "spring", stiffness: 1100, damping: 48, opacity: { duration: 0.07 } } as const;
 const CLOSE = { duration: 0.14, ease: "easeOut" } as const;
 
 type Side = "top" | "bottom";
-type Target = { el: HTMLElement; text: string };
+type Target = { el: HTMLElement; text: string; img?: string };
 type Pos = { left: number; top: number; side: Side; arrow: number; glide: boolean };
 
 /** Texto da dica de um elemento; `data-tip-overflow` só mostra quando o texto está cortado (reticências). */
@@ -27,7 +27,7 @@ function textOf(el: HTMLElement): string {
 /**
  * Dica de ferramenta da Island, no lugar do `title` nativo (lento, com cara de sistema e fora do tema).
  * Uma camada só, por delegação: qualquer elemento com `data-tip="texto"` ganha dica; `data-tip-side="bottom"`
- * abre embaixo (padrão: em cima). Fica sempre dentro da janela, com flip e clamp nas bordas.
+ * abre embaixo (padrão: em cima) e `data-tip-img="url"` mostra uma imagem acima do texto. Fica sempre dentro da janela, com flip e clamp nas bordas.
  */
 export function TipLayer() {
   const [target, setTarget] = useState<Target | null>(null);
@@ -54,7 +54,7 @@ export function TipLayer() {
     const show = (el: HTMLElement) => {
       const text = textOf(el);
       if (!text) return;
-      setTarget({ el, text });
+      setTarget({ el, text, img: el.dataset.tipImg });
       setOpen(true);
     };
     const onOver = (e: PointerEvent) => {
@@ -94,7 +94,7 @@ export function TipLayer() {
     const sync = () => {
       const text = textOf(el);
       if (!el.isConnected || !text) setOpen(false);
-      else setTarget((t) => (t && t.el === el && t.text !== text ? { el, text } : t));
+      else setTarget((t) => (t && t.el === el && t.text !== text ? { ...t, text } : t));
     };
     const observer = new MutationObserver(sync);
     observer.observe(el, { attributes: true, attributeFilter: ["data-tip"] });
@@ -137,12 +137,14 @@ export function TipLayer() {
       className="tip"
       role="tooltip"
       data-side={side}
+      data-img={target?.img ? "" : undefined}
       data-glide={pos?.glide ?? false}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, "--arrow-x": `${pos?.arrow ?? 0}px`, originX: "var(--arrow-x)", originY: side === "top" ? 1 : 0 } as CSSProperties}
       initial={false}
       animate={shown ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: reduced ? 1 : 0.85, y: away }}
       transition={shown ? OPEN : CLOSE}
     >
+      {target?.img && <img src={target.img} alt="" />}
       {target?.text}
     </motion.div>,
     document.body,
