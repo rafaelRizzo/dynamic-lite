@@ -16,7 +16,7 @@ import {
   RevealIcon,
   Wave,
 } from "./Effects";
-import { baseName, formatSize, presetById, PRESETS, type Preset, CAN_CONVERT } from "./presets";
+import { baseName, formatSize, presetById, PRESETS, type Preset } from "./presets";
 import { MAX_BATCH, useShelf, type Job, type Shelf } from "./useShelf";
 
 const WIDTH = 400;
@@ -120,7 +120,7 @@ function Row({ item, job, expanded, normalize, onToggle, onNormalize, onConvert,
         <Status item={item} job={job} shelf={shelf} />
       </div>
       <div className="fx-acts">
-        {CAN_CONVERT && item.kind === "audio" && !select && (
+        {item.kind === "audio" && !select && (
           <button className="fx-conv" data-open={expanded || undefined} disabled={busy} onClick={onToggle}>
             Converter
           </button>
@@ -232,7 +232,7 @@ function Expanded({ shelf, topInset, selection }: { shelf: Shelf; topInset: numb
       <div className="fx-head">
         <span>{items.length > 0 ? `${items.length} ${items.length === 1 ? "item" : "itens"} · ${formatSize(total)}` : "Prateleira"}</span>
         <div className="fx-head-actions">
-          {CAN_CONVERT && audios.length > 1 && (
+          {audios.length > 1 && (
             <button
               className="fx-link"
               data-active={picked ? "" : undefined}

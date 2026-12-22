@@ -21,6 +21,11 @@ func leftButtonDown() bool                                        { return false
 func shellOpen(string) error                                      { return errWindowsOnly }
 func reveal(string) error                                         { return errWindowsOnly }
 func readClipboard() ([]string, []byte)                           { return nil, nil }
+func clipboardCount() int64                                       { return 0 }
+func clipboardContent() (string, []byte, bool)                    { return "", nil, false }
+func encodeMP3(pcm, int) ([]byte, error)                          { return nil, errWindowsOnly }
+func decodeSystem(string) (pcm, error)                            { return pcm{}, errWindowsOnly }
+func setClipboardPNG([]byte) int64                                { return -1 }
 func playWav([]byte)                                              {}
 func readSpotify() PlayerState                                    { return idleState("closed") }
 func readMedia(*artCache) *SystemMedia                            { return nil }

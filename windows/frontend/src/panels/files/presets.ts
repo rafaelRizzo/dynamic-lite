@@ -36,6 +36,3 @@ export function formatSize(bytes: number): string {
 }
 
 export const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path;
-
-// o conversor de áudio ainda não existe na versão do Windows
-export const CAN_CONVERT: boolean = false;

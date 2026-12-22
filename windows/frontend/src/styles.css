@@ -1815,3 +1815,234 @@ body,
     opacity: 0;
   }
 }
+
+/* ---------- Clima ---------- */
+
+.wx-expanded {
+  height: 100%;
+  box-sizing: border-box;
+  padding-inline: 20px;
+  padding-bottom: 12px;
+  display: flex;
+  gap: 16px;
+}
+.wx-now {
+  flex: none;
+  width: 118px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+.wx-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wx-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+.wx-temp {
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.wx-label {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.wx-sub {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wx-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--fill-2);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.wx-forecast {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.wx-rain {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.wx-rain svg {
+  flex: none;
+  color: rgb(10 132 255);
+}
+.wx-rain-text {
+  font-weight: 600;
+}
+.wx-rain[data-wet="true"] .wx-rain-text {
+  color: rgb(100 170 255);
+}
+.wx-rain-hint {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--text-dim);
+}
+.wx-hours {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 4px;
+}
+.wx-hour {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 0 6px;
+  border-radius: 12px;
+  background: var(--fill-1);
+  font-variant-numeric: tabular-nums;
+}
+.wx-hour[data-wet="true"] {
+  background: rgb(10 132 255 / 0.14);
+}
+.wx-hour-time {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.wx-hour-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+.wx-hour-temp {
+  font-size: 12px;
+  font-weight: 600;
+}
+.wx-bar {
+  position: relative;
+  flex: 1;
+  width: 5px;
+  min-height: 12px;
+  margin-top: 2px;
+  border-radius: 3px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.wx-bar i {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 3px;
+  background: linear-gradient(to top, rgb(10 132 255), rgb(100 190 255));
+}
+.wx-hour-rain {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgb(100 170 255);
+}
+.wx-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ---------- Área de transferência ---------- */
+
+.cb-expanded {
+  height: 100%;
+  box-sizing: border-box;
+  padding-inline: 20px;
+  padding-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cb-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cb-row {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: default;
+}
+.cb-row:hover {
+  background: var(--fill-2);
+}
+.cb-row:has(.cb-thumb) {
+  height: 40px;
+}
+.cb-thumb {
+  flex: none;
+  width: 52px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: var(--fill-2);
+}
+.cb-dim {
+  color: var(--text-dim);
+}
+.cb-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cb-done {
+  flex: none;
+  font-size: 10.5px;
+  color: rgb(48 209 88);
+}
+.cb-clear {
+  all: unset;
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.cb-clear:hover {
+  color: var(--text);
+}
+.cb-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* aviso de mensagem: texto longo vira até 2 linhas */

@@ -48,6 +48,8 @@ Baixe o instalador da versão mais recente em [Releases](https://github.com/rafa
 1. Baixe o `-setup.exe` (Windows 10 ou 11, 64 bits) e execute.
 2. O instalador não é assinado: se o SmartScreen avisar, clique em **Mais informações** e **Executar assim mesmo**.
 
+No Windows não há avisos de mensagens, Agenda do Calendário, localização no clima nem o estilo Vidro (ver [`windows/`](windows/README.md)).
+
 ## Permissões
 
 O macOS pergunta cada uma na hora em que o recurso é usado. Só a de Automação é necessária pra música; as outras liberam recursos opcionais, e negar uma só desliga o recurso dela.
