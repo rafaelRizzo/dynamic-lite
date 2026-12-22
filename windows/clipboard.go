@@ -19,7 +19,7 @@ const (
 	clipboardTextMax = 2000
 	clipboardPoll    = 600 * time.Millisecond
 	clipImageMax     = 2400 // lado maior guardado (px): imagens de tela retina não estouram a memória
-	clipThumbMax     = 240  // lado maior da miniatura mostrada na lista
+	clipThumbMax     = 680  // lado maior da miniatura: cartão e prévia de 340 px em tela retina
 )
 
 type ClipItem struct {
@@ -50,10 +50,14 @@ func (h *clipboardHistory) add(text string) []ClipItem {
 	return h.push(clipEntry{ClipItem: ClipItem{Text: text}, key: "t:" + text})
 }
 
+func pngDataURL(png []byte) string {
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
+}
+
 func (h *clipboardHistory) addImage(png, thumb []byte) []ClipItem {
 	sum := sha256.Sum256(png)
 	return h.push(clipEntry{
-		ClipItem: ClipItem{Image: "data:image/png;base64," + base64.StdEncoding.EncodeToString(thumb)},
+		ClipItem: ClipItem{Image: pngDataURL(thumb)},
 		key:      "i:" + hex.EncodeToString(sum[:]),
 		png:      png,
 	})
@@ -62,9 +66,14 @@ func (h *clipboardHistory) addImage(png, thumb []byte) []ClipItem {
 func (h *clipboardHistory) push(e clipEntry) []ClipItem {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.items = slices.DeleteFunc(h.items, func(i clipEntry) bool { return i.key == e.key })
-	h.nextID++
-	e.ID = h.nextID
+	// repetido mantém o ID: a tela move a mesma linha em vez de trocar por outra
+	if i := slices.IndexFunc(h.items, func(i clipEntry) bool { return i.key == e.key }); i >= 0 {
+		e.ID = h.items[i].ID
+		h.items = slices.Delete(h.items, i, i+1)
+	} else {
+		h.nextID++
+		e.ID = h.nextID
+	}
 	h.items = append([]clipEntry{e}, h.items...)
 	if len(h.items) > clipboardMax {
 		h.items = h.items[:clipboardMax]
@@ -95,6 +104,13 @@ func (h *clipboardHistory) find(id int64) (clipEntry, bool) {
 		return clipEntry{}, false
 	}
 	return h.items[i], true
+}
+
+func (h *clipboardHistory) remove(id int64) []ClipItem {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.items = slices.DeleteFunc(h.items, func(e clipEntry) bool { return e.ID == id })
+	return h.listLocked()
 }
 
 func (h *clipboardHistory) clear() {
@@ -152,6 +168,19 @@ func (a *App) ClipboardCopy(id int64) {
 	default:
 		a.app.Clipboard.SetText(e.Text)
 	}
+}
+
+// ClipboardImage devolve a imagem completa como data URL; vazio se o item saiu do histórico.
+func (a *App) ClipboardImage(id int64) string {
+	e, ok := a.clip.find(id)
+	if !ok || e.png == nil {
+		return ""
+	}
+	return pngDataURL(e.png)
+}
+
+func (a *App) ClipboardRemove(id int64) {
+	a.app.Event.Emit("clipboard://changed", a.clip.remove(id))
 }
 
 func (a *App) ClipboardClear() {

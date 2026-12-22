@@ -99,7 +99,7 @@ Clique direito na Island → **Ajustes…**. Tudo vale na hora, sem reiniciar.
 | | Esconder no Mission Control | Não cobre a barra de mesas no topo |
 | | Esconder sem música | Só em telas sem notch |
 | Abas extras | Clima | Cidade à sua escolha, temperatura e próximas 6 horas |
-| | Área de transferência | Últimos 10 textos copiados, só na memória |
+| | Área de transferência | Últimos 10 textos e imagens copiados, com prévia da imagem e opção de apagar, só na memória |
 | | Mensagens | WhatsApp e Discord avisam na Island (precisa de Acesso Total ao Disco); dá pra esconder o texto |
 | Atualizações | Verificar automaticamente | Ao abrir e uma vez por dia; botão "Verificar agora" |
 | Sistema | Iniciar com o macOS | |

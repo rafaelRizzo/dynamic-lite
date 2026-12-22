@@ -118,6 +118,6 @@ Panel com o clima da cidade escolhida nos Ajustes (Open-Meteo): agora, máxima e
 _Avoid_: Forecast widget
 
 **Clipboard History**:
-Panel com os últimos 10 textos copiados. Só texto, só na memória, ignora o que gerenciadores de senha marcam como sigiloso.
+Panel com os últimos 10 textos e imagens copiados: o mais antigo sai quando entra um novo. Dá para copiar de novo, apagar um ou todos e ver a imagem maior. Só na memória, ignora o que gerenciadores de senha marcam como sigiloso.
 _Avoid_: Paste history
 

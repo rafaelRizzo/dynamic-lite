@@ -1169,6 +1169,24 @@ body,
   transform: translate(-50%, -50%) translateY(2px) rotate(45deg);
 }
 /* entrada e saída são do Motion (TipLayer); aqui só o deslize entre alvos vizinhos */
+/* prévia de imagem: tamanho fixo, porque a dica é medida antes de a imagem carregar */
+.tip[data-img] {
+  max-width: none;
+  padding: 6px;
+  border-radius: 12px;
+  background: #2c2c2e;
+  color: #fff;
+  font-size: 11px;
+}
+.tip img {
+  display: block;
+  width: 340px;
+  height: 212px;
+  margin-bottom: 5px;
+  border-radius: 7px;
+  background: #000;
+  object-fit: contain;
+}
 .tip[data-glide="true"] {
   transition: left 0.16s ease-out, top 0.16s ease-out;
 }
@@ -1968,81 +1986,181 @@ body,
 
 /* ---------- Área de transferência ---------- */
 
-.cb-expanded {
-  height: 100%;
-  box-sizing: border-box;
-  padding-inline: 20px;
-  padding-bottom: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.cb-expanded .fx-zone > svg {
+  width: 26px;
+  height: 26px;
 }
-.cb-list {
-  flex: 1;
-  min-height: 0;
+.cb-grid {
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-y: auto;
-  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 72px;
+  align-content: start;
+  gap: 8px;
 }
-.cb-row {
+.cb-card {
+  position: relative;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--fill-1);
+  box-shadow: inset 0 0 0 1px var(--fill-2);
+}
+.cb-main {
   all: unset;
   box-sizing: border-box;
+  display: block;
   width: 100%;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  border-radius: 8px;
-  font-size: 12px;
-  cursor: default;
+  height: 100%;
+  padding: 8px 10px;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 0.15s;
 }
-.cb-row:hover {
+.cb-main:hover {
   background: var(--fill-2);
 }
-.cb-row:has(.cb-thumb) {
-  height: 40px;
+.cb-main[data-image] {
+  padding: 0;
+  cursor: zoom-in;
 }
-.cb-thumb {
-  flex: none;
-  width: 52px;
-  height: 32px;
+.cb-main img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 5px;
-  background: var(--fill-2);
-}
-.cb-dim {
-  color: var(--text-dim);
 }
 .cb-text {
-  flex: 1;
-  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cb-done {
-  flex: none;
-  font-size: 10.5px;
-  color: rgb(48 209 88);
-}
-.cb-clear {
-  all: unset;
-  align-self: flex-end;
   font-size: 11px;
-  color: var(--text-dim);
+  line-height: 14px;
+  overflow-wrap: anywhere;
 }
-.cb-clear:hover {
-  color: var(--text);
+.cb-acts {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
 }
-.cb-empty {
-  flex: 1;
+.cb-card:hover .cb-acts,
+.cb-card:focus-within .cb-acts {
+  opacity: 1;
+}
+/* fundo próprio: legível por cima de qualquer imagem */
+.cb-act {
+  all: unset;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
+  border-radius: 7px;
+  background: rgb(40 40 42 / 0.92);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cb-act:hover {
+  background: rgb(90 90 94);
+}
+.cb-act svg {
+  width: 13px;
+  height: 13px;
+}
+.cb-btn {
+  all: unset;
+  height: 28px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.14);
   font-size: 12px;
-  color: var(--text-dim);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cb-btn:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+.cb-act[data-danger],
+.cb-btn[data-danger] {
+  background: rgb(215 0 21);
+  color: #fff;
+}
+.cb-act[data-danger]:hover,
+.cb-btn[data-danger]:hover {
+  background: rgb(180 0 18);
+}
+.cb-confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding-top: 32px;
+  background: rgb(0 0 0 / 0.6);
+}
+.cb-dialog {
+  width: 250px;
+  box-sizing: border-box;
+  padding: 14px;
+  border-radius: 16px;
+  background: #2c2c2e;
+  color: #fff;
+  text-align: center;
+}
+.cb-dialog-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cb-dialog-sub {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 0.65);
+}
+.cb-dialog-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cb-done {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--fx-ok);
+  color: #04130d;
+  font-size: 10.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.cb-expanded button:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: -2px;
+}
+/* na largura da lista: ao voltar, a ilha encolhe e o mouse continua dentro dela */
+.cb-preview-head {
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+}
+.cb-preview {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: scale-down;
+  border-radius: 10px;
+}
+.cb-preview[data-loading] {
+  object-fit: contain;
+  opacity: 0.5;
 }
 
 /* aviso de mensagem: texto longo vira até 2 linhas */

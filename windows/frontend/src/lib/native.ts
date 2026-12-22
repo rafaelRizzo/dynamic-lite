@@ -137,7 +137,7 @@ export type Settings = {
   /** trocar de aba com 2 dedos (ou Shift + roda) */
   swipeTabs: boolean;
   invertSwipe: boolean;
-  /** histórico dos últimos textos copiados, só na memória */
+  /** histórico dos últimos textos e imagens copiados, só na memória */
   showClipboard: boolean;
   showWeather: boolean;
   /** nome escolhido na busca; as coordenadas vêm junto */
@@ -332,6 +332,9 @@ export const native = {
   weatherGet: () => invoke<Weather>("WeatherGet"),
   clipboardList: () => invoke<ClipItem[]>("ClipboardList"),
   clipboardCopy: (id: number) => invoke<void>("ClipboardCopy", id),
+  clipboardRemove: (id: number) => invoke<void>("ClipboardRemove", id),
+  /** imagem completa como data URL; vazio se o item já saiu do histórico */
+  clipboardImage: (id: number) => invoke<string>("ClipboardImage", id),
   clipboardClear: () => invoke<void>("ClipboardClear"),
   bluetoothBatteries: () => invoke<BluetoothBattery[]>("BluetoothBatteries"),
   claudeUsage: (dayStart: number) => invoke<ClaudeUsage>("ClaudeUsage", dayStart),

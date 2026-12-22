@@ -88,7 +88,7 @@ func (a *App) reposition() {
 	}
 	a.mu.Unlock()
 
-	// a janela e o zoom crescem juntos: o frontend continua desenhando em 780x340 px. O WebView não aceita
+	// a janela e o zoom crescem juntos: o frontend continua desenhando em 780x500 px. O WebView não aceita
 	// zoom abaixo de 1 em janela sem borda, então a redução é feita pelo frontend (App.tsx)
 	if moved {
 		a.window.SetZoom(max(s.IslandScale, 1))

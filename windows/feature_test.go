@@ -168,6 +168,27 @@ func TestClipboardHistory(t *testing.T) {
 	if len(got) != clipboardMax {
 		t.Errorf("limite = %d, quer %d", len(got), clipboardMax)
 	}
+	if got[0].Text != "T" || got[clipboardMax-1].Text != "K" {
+		t.Errorf("quem sai deve ser o mais antigo: %+v", got)
+	}
+}
+
+func TestClipboardRemove(t *testing.T) {
+	var h clipboardHistory
+	first := h.add("a")[0].ID
+	h.add("b")
+	if got := h.add("a"); got[0].ID != first {
+		t.Errorf("repetido trocou de ID: %d, quer %d", got[0].ID, first)
+	}
+	if got := h.remove(first); len(got) != 1 || got[0].Text != "b" {
+		t.Errorf("remove apagou o item errado: %+v", got)
+	}
+	if got := h.remove(999); len(got) != 1 {
+		t.Errorf("ID inexistente mexeu na lista: %+v", got)
+	}
+	if got := h.remove(h.list()[0].ID); got == nil || len(got) != 0 {
+		t.Errorf("apagar o último deve dar lista vazia, não nil: %v", got)
+	}
 }
 
 func TestClipboardListNeverNil(t *testing.T) {
