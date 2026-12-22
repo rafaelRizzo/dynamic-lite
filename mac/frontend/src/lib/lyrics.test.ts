@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { lineAt, parseLrc } from "./lyrics";
+import { estimateLines, lineAt, parseLrc } from "./lyrics";
 
 test("lê tempos e textos em ordem", () => {
   const lines = parseLrc("[00:12.50] segunda\n[00:01.00] primeira\n[01:02.5] terceira");
@@ -27,6 +27,16 @@ test("linha vazia mantém o tempo (pausa instrumental)", () => {
     { time: 5, text: "" },
     { time: 8, text: "volta" },
   ]);
+});
+
+test("letra sem tempo: versos em ordem, dentro da faixa, o maior dura mais", () => {
+  const lines = estimateLines("oi\r\n\n um verso bem mais comprido \nfim", 100);
+  expect(lines.map((l) => l.text)).toEqual(["oi", "um verso bem mais comprido", "fim"]);
+  const [a, b, c] = lines.map((l) => l.time);
+  expect(a).toBe(5);
+  expect(c - b).toBeGreaterThan(b - a);
+  expect(c).toBeLessThan(95);
+  expect(estimateLines(" \n", 100)).toEqual([]);
 });
 
 test("lineAt acha a linha atual", () => {

@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { native, type Track } from "../../lib/native";
-import { lineAt, parseLrc, type LyricLine } from "../../lib/lyrics";
+import { estimateLines, lineAt, parseLrc, type LyricLine } from "../../lib/lyrics";
 import { positionAt, type Playback } from "./useNowPlaying";
 
 /** A posição do Spotify chega com atraso (leitura a cada ~1 s): adianta a troca de linha um pouco, além do ajuste dos Ajustes. */
@@ -11,8 +11,7 @@ type Loaded =
   | { status: "loading" }
   | { status: "error" }
   | { status: "none" }
-  | { status: "synced"; lines: LyricLine[] }
-  | { status: "plain"; text: string };
+  | { status: "ready"; lines: LyricLine[] };
 
 /** Letra da faixa, buscada só enquanto `enabled` (painel aberto). Respostas de faixas antigas são descartadas. */
 function useLyrics(track: Track, enabled: boolean): Loaded {
@@ -24,9 +23,9 @@ function useLyrics(track: Track, enabled: boolean): Loaded {
       .lyricsGet(track.name, track.artist, track.album, track.duration)
       .then((result): Loaded => {
         const lines = result?.syncedLyrics ? parseLrc(result.syncedLyrics) : [];
-        if (lines.some((l) => l.text)) return { status: "synced", lines };
-        const plain = result?.plainLyrics?.trim();
-        return plain ? { status: "plain", text: plain } : { status: "none" };
+        if (lines.some((l) => l.text)) return { status: "ready", lines };
+        const estimated = estimateLines(result?.plainLyrics ?? "", track.duration);
+        return estimated.length > 0 ? { status: "ready", lines: estimated } : { status: "none" };
       })
       .catch((): Loaded => ({ status: "error" }))
       .then((value) => {
@@ -139,10 +138,7 @@ export function LyricsSide({ playback, track, color, offsetMs, onSeek, width, to
     case "none":
       body = <Message>Letra não encontrada</Message>;
       break;
-    case "plain":
-      body = <div className="np-lyr-plain">{lyrics.text}</div>;
-      break;
-    case "synced":
+    case "ready":
       body = <LyricList playback={playback} lines={lyrics.lines} color={color} offsetS={offsetMs / 1000} onSeek={onSeek} />;
       break;
   }
