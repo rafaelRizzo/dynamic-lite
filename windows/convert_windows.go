@@ -231,23 +231,23 @@ func sampleBytes(sample *comObject) ([]byte, error) {
 
 // encodeMP3 grava com o codificador do Windows (32, 44,1 ou 48 kHz, mono ou estéreo).
 func encodeMP3(a pcm, kbps int) ([]byte, error) {
-	// as taxas de bits que o codificador aceita: a maior que não passa da pedida
-	bitrate := 32
-	for _, r := range []int{40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320} {
-		if r <= kbps {
-			bitrate = r
-		}
-	}
 	tmp, err := os.MkdirTemp("", "dynamic-lite-mp3")
 	if err != nil {
 		return nil, err
 	}
 	defer os.RemoveAll(tmp)
-	path := filepath.Join(tmp, "out.mp3")
-	if err := writeMP3(path, a, bitrate); err != nil {
-		return nil, fmt.Errorf("falha no MP3: %w", err)
+	// o codificador recusa algumas combinações (192k em mono): desce da pedida até a primeira que ele aceita
+	rates := []int{320, 256, 224, 192, 160, 128, 112, 96, 80, 64, 56, 48, 40, 32}
+	for i, bitrate := range rates {
+		if bitrate > kbps && i < len(rates)-1 {
+			continue
+		}
+		path := filepath.Join(tmp, fmt.Sprintf("%d.mp3", bitrate))
+		if err = writeMP3(path, a, bitrate); err == nil {
+			return os.ReadFile(path)
+		}
 	}
-	return os.ReadFile(path)
+	return nil, fmt.Errorf("falha no MP3: %w", err)
 }
 
 func writeMP3(path string, a pcm, kbps int) error {
