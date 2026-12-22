@@ -20,6 +20,8 @@ import (
 const (
 	// variação mínima (0-1) em alguma barra pra valer um novo evento
 	minDelta = 0.015
+	// repete o último nível nesse intervalo, menor que o LIVE_TIMEOUT do frontend (400 ms)
+	levelsHeartbeat = 200 * time.Millisecond
 	// tocando sem tap (Spotify sem processo de áudio, device ocupado): tenta de novo
 	tapRetry = 5 * time.Second
 	// com a fonte Sistema ligada, de quanto em quanto tempo se olha se algum app começou/parou de tocar
@@ -96,6 +98,7 @@ func (e *equalizer) run(systemEnabled func() bool, fps func() int, emit func(eve
 		sent        [4]float32
 		heard       uint32
 		lastHeard   time.Time
+		lastSent    time.Time
 		first       bool
 		rate        = fps()
 		frameTicker = time.NewTicker(time.Second / time.Duration(rate))
@@ -161,8 +164,9 @@ func (e *equalizer) run(systemEnabled func() bool, fps func() int, emit func(eve
 				continue
 			}
 			bands := [4]float32{float32(out[0]), float32(out[1]), float32(out[2]), float32(out[3])}
-			if first || changed(bands, sent) {
-				sent, first = bands, false
+			// repete o último nível: sem isso, som baixo e estável parece mudo e o frontend liga a animação falsa
+			if first || changed(bands, sent) || time.Since(lastSent) >= levelsHeartbeat {
+				sent, first, lastSent = bands, false, time.Now()
 				emit("equalizer://levels", bands)
 			}
 		}

@@ -60,7 +60,7 @@ export function useAgenda(grid: Date) {
 
 export type AgendaItem =
   | { kind: "event"; key: string; at: number; title: string; allDay: boolean }
-  | { kind: "reminder"; key: string; at: number; title: string; overdue: boolean; id: number };
+  | { kind: "reminder"; key: string; at: number; title: string; overdue: boolean; id: number; repeat: boolean };
 
 /** Itens do `day`. Evento aparece em todo dia que atravessa; lembrete vencido fica em hoje até ser concluído. */
 export function itemsOf(day: Date, events: CalendarEvent[], reminders: Reminder[], now: number): AgendaItem[] {
@@ -80,7 +80,7 @@ export function itemsOf(day: Date, events: CalendarEvent[], reminders: Reminder[
       })),
     ...reminders
       .filter((r) => (r.at >= from && r.at < to) || (isToday && r.at < from))
-      .map((r): AgendaItem => ({ kind: "reminder", key: `r${r.id}`, at: r.at, title: r.text, overdue: r.at < now, id: r.id })),
+      .map((r): AgendaItem => ({ kind: "reminder", key: `r${r.id}`, at: r.at, title: r.text, overdue: r.at < now, id: r.id, repeat: !!r.repeat })),
   ];
   // dia inteiro primeiro, depois por horário
   return items.sort((a, b) => Number(b.kind === "event" && b.allDay) - Number(a.kind === "event" && a.allDay) || a.at - b.at);

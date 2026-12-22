@@ -9,6 +9,8 @@ static const double kOverscan = 40;
 static const double kStiffness = 560, kDamping = 31, kMass = 0.9;
 
 static NSView *glassView;
+// tamanho já aplicado: refazer o frame à toa (a cada troca de aba) faz o vidro reamostrar o fundo e piscar preto
+static double appliedW, appliedH;
 static CAShapeLayer *glassMask;
 // invalida o "esconder ao terminar" se um novo show começar no meio da animação
 static unsigned long generation;
@@ -78,6 +80,8 @@ void dlSetGlass(void *window, const IslandShape *target, IslandShape rest) {
 			view.style = NSGlassEffectViewStyleRegular;
 			// escurece o vidro pra texto branco ler bem sobre fundos claros
 			view.tintColor = [NSColor colorWithWhite:0 alpha:0.35];
+			// o vidro adapta o brilho ao que está atrás (claro no conteúdo, escuro na barra de menus): travado no escuro ele não pisca
+			view.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
 			view.cornerRadius = 0;
 			view.wantsLayer = YES;
 			view.hidden = YES;
@@ -89,11 +93,15 @@ void dlSetGlass(void *window, const IslandShape *target, IslandShape rest) {
 		}
 
 		// o vidro cobre a janela toda e passa do topo; quem dá a forma é a máscara, que usa `h` como topo
-		glassView.frame = NSMakeRect(0, content.isFlipped ? -kOverscan : 0, w, h + kOverscan);
-		[CATransaction begin];
-		[CATransaction setDisableActions:YES];
-		glassMask.frame = CGRectMake(0, 0, w, h + kOverscan);
-		[CATransaction commit];
+		if (w != appliedW || h != appliedH) {
+			appliedW = w;
+			appliedH = h;
+			glassView.frame = NSMakeRect(0, content.isFlipped ? -kOverscan : 0, w, h + kOverscan);
+			[CATransaction begin];
+			[CATransaction setDisableActions:YES];
+			glassMask.frame = CGRectMake(0, 0, w, h + kOverscan);
+			[CATransaction commit];
+		}
 
 		unsigned long mine = ++generation;
 		CGPathRef restPath = islandPath(rest, w, h);
@@ -108,7 +116,7 @@ void dlSetGlass(void *window, const IslandShape *target, IslandShape rest) {
 			CGPathRef path = islandPath(*target, w, h);
 			morph(path);
 			CGPathRelease(path);
-			fade(1, 0.14, 0.2, 0, 0.2, 1, nil);
+			if (glassView.alphaValue != 1) fade(1, 0.14, 0.2, 0, 0.2, 1, nil);
 		} else if (!glassView.hidden) {
 			morph(restPath);
 			fade(0, 0.3, 0.6, 0, 0.8, 1, ^{

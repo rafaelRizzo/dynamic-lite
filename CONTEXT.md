@@ -82,7 +82,7 @@ Ciclo de Foco, Pausa curta e Pausa longa (a cada N focos), cada fase de 1 minuto
 _Avoid_: Timer, countdown
 
 **Reminder**:
-Texto com hora que o app guarda e avisa na hora marcada. Concluir apaga.
+Texto com hora que o app guarda e avisa na hora marcada. Concluir apaga. Pode repetir (todo dia, dias úteis, toda semana); aí concluir apaga a série toda.
 _Avoid_: Task, todo, event
 
 **Event**:
@@ -108,3 +108,16 @@ _Avoid_: Visualizer, spectrum, waveform
 **System Audio**:
 Activity opcional, com o Spotify parado: qualquer app tocando mostra o Equalizer no Compact e uma aba com o app e, em abas de navegador reconhecidas (YouTube...), o título e a miniatura; do contrário, uma nota musical.
 _Avoid_: Media, Now Playing
+
+**Message Alert**:
+Alert de mensagem do WhatsApp ou do Discord, lido das notificações do macOS (ADR 0012). Mensagens seguidas do mesmo app viram um aviso só, com a contagem. Sem som.
+_Avoid_: Notification, push
+
+**Weather**:
+Panel com o clima da cidade escolhida nos Ajustes (Open-Meteo): agora, máxima e mínima, e as próximas 6 horas.
+_Avoid_: Forecast widget
+
+**Clipboard History**:
+Panel com os últimos 10 textos copiados. Só texto, só na memória, ignora o que gerenciadores de senha marcam como sigiloso.
+_Avoid_: Paste history
+

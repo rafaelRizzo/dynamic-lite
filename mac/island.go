@@ -35,6 +35,7 @@ type App struct {
 	mu       sync.Mutex // protege layout e settings
 	layout   layout
 	settings Settings
+	clip     clipboardHistory
 }
 
 // start roda uma vez, quando a janela da Island já existe.
@@ -58,6 +59,8 @@ func (a *App) start() {
 		func() int { return a.currentSettings().EqualizerFps }, emit)
 	go a.media.watch(a.eq.audible.Load, emit)
 	go a.runUpdateChecker()
+	go a.watchClipboard()
+	go a.watchNotifications()
 
 }
 
@@ -145,8 +148,8 @@ func (a *App) openSettings() {
 	a.app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:                "settings",
 		Title:               "Ajustes do Dynamic Lite",
-		Width:               500,
-		Height:              640,
+		Width:               780,
+		Height:              580,
 		DisableResize:       true,
 		MinimiseButtonState: application.ButtonDisabled,
 		URL:                 "/?view=settings",

@@ -50,6 +50,27 @@ export const UpdateTabIcon = () => (
   </Icon>
 );
 
+export const WeatherIcon = () => (
+  <Icon>
+    <circle cx="8" cy="8" r="3" />
+    <path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1" />
+    <path d="M8.5 19.5h9a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.4 13a3.3 3.3 0 0 0 .1 6.5Z" />
+  </Icon>
+);
+
+export const ClipboardIcon = () => (
+  <Icon>
+    <rect x="5" y="4" width="14" height="17" rx="2.5" />
+    <path d="M9 4V3h6v1M9 11h6M9 15h4" />
+  </Icon>
+);
+
+export const ChatIcon = () => (
+  <Icon>
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5Z" />
+  </Icon>
+);
+
 export const BluetoothIcon = () => (
   <Icon>
     <path d="M7.5 7.5 16.5 16.5 12 21V3l4.5 4.5-9 9" />

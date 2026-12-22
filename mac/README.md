@@ -18,6 +18,8 @@ Todas as telas e funções do app anterior no macOS. Ainda sem conferência no a
 vivo, áudio do sistema, arrastar e colar arquivos, conversor, permissão do Calendário, GIF do
 equalizer, iniciar com o macOS e a instalação de uma atualização.
 
+Também sem conferência: lembretes repetidos, aba de clima, histórico da área de transferência e avisos de mensagens (WhatsApp e Discord). Essas quatro ainda não existem no `windows/`.
+
 O gesto de 3 dedos para trocar de aba (ADR 0009) saiu desta versão: não pede mais Acessibilidade.
 
 Os builds assinam com o certificado "Dynamic Lite Signing" quando ele está no Keychain, e o macOS mantém as

@@ -139,3 +139,63 @@ bool dlClipboardPNG(const char *path) {
 		return [png writeToFile:[NSString stringWithUTF8String:path] atomically:YES];
 	}
 }
+
+long long dlClipboardCount(void) { return NSPasteboard.generalPasteboard.changeCount; }
+
+// texto copiado; NULL se não for texto ou se o app de origem marcou como sigiloso (gerenciador de senhas). Liberar com free.
+char *dlClipboardText(void) {
+	@autoreleasepool {
+		NSPasteboard *pb = NSPasteboard.generalPasteboard;
+		for (NSString *secret in @[ @"org.nspasteboard.ConcealedType", @"org.nspasteboard.TransientType", @"com.agilebits.onepassword" ]) {
+			if ([pb.types containsObject:secret]) return NULL;
+		}
+		NSString *text = [pb stringForType:NSPasteboardTypeString];
+		return text.length ? strdup(text.UTF8String) : NULL;
+	}
+}
+
+static BOOL clipboardSecret(NSPasteboard *pb) {
+	for (NSString *secret in @[ @"org.nspasteboard.ConcealedType", @"org.nspasteboard.TransientType", @"com.agilebits.onepassword" ]) {
+		if ([pb.types containsObject:secret]) return YES;
+	}
+	return NO;
+}
+
+void *dlClipboardImage(int maxDim, size_t *len) {
+	@autoreleasepool {
+		NSPasteboard *pb = NSPasteboard.generalPasteboard;
+		if (clipboardSecret(pb)) return NULL;
+		NSData *tiff = [[[NSImage alloc] initWithPasteboard:pb] TIFFRepresentation];
+		NSBitmapImageRep *rep = tiff ? [NSBitmapImageRep imageRepWithData:tiff] : nil;
+		if (!rep || rep.pixelsWide < 1 || rep.pixelsHigh < 1) return NULL;
+		NSInteger w = rep.pixelsWide, h = rep.pixelsHigh, big = MAX(w, h);
+		if (maxDim > 0 && big > maxDim) {
+			w = MAX(1, w * maxDim / big);
+			h = MAX(1, h * maxDim / big);
+			NSBitmapImageRep *small = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8
+			                                                             samplesPerPixel:4 hasAlpha:YES isPlanar:NO
+			                                                              colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+			[NSGraphicsContext saveGraphicsState];
+			NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:small];
+			NSGraphicsContext.currentContext.imageInterpolation = NSImageInterpolationHigh;
+			[rep drawInRect:NSMakeRect(0, 0, w, h)];
+			[NSGraphicsContext restoreGraphicsState];
+			rep = small;
+		}
+		NSData *png = [rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+		if (!png.length) return NULL;
+		*len = png.length;
+		void *out = malloc(png.length);
+		memcpy(out, png.bytes, png.length);
+		return out;
+	}
+}
+
+long long dlClipboardSetPNG(const void *data, size_t len) {
+	@autoreleasepool {
+		NSPasteboard *pb = NSPasteboard.generalPasteboard;
+		[pb clearContents];
+		[pb setData:[NSData dataWithBytes:data length:len] forType:NSPasteboardTypePNG];
+		return pb.changeCount;
+	}
+}

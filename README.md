@@ -57,9 +57,11 @@ O macOS pergunta cada uma na hora em que o recurso é usado. Só a de Automaçã
 | Automação → Spotify | Ler e controlar a música tocando | Sim | Privacidade e Segurança → Automação |
 | Gravação de áudio do sistema (macOS 14.2+) | Equalizer seguir a música; negando, ele anima em loop | Não | Privacidade e Segurança → Gravação de Tela e Áudio do Sistema |
 | Calendários | Aba da agenda e aviso antes dos eventos | Não | Privacidade e Segurança → Calendários |
+| Acesso Total ao Disco | Ler as notificações do WhatsApp e do Discord pra avisar mensagens na Island. Desligado por padrão | Não | Privacidade e Segurança → Acesso Total ao Disco |
+| Serviços de Localização | Só no botão "Usar minha localização" do clima; dá pra buscar a cidade pelo nome | Não | Privacidade e Segurança → Serviços de Localização |
 | Keychain | Ler o token do Claude Code pra consultar o limite do plano; negando, o app lê o arquivo do statusline | Não | Diálogo do Keychain (**Sempre Permitir** evita perguntar de novo) |
 
-Também usa a internet: GitHub (atualizações) e `api.anthropic.com` (limite do Claude Code, desligável nos Ajustes). O app é assinado com um certificado próprio, não pela Apple, então as permissões sobrevivem às atualizações (ver [Assinatura](#assinatura)). Na primeira atualização depois dessa mudança o macOS ainda pede tudo uma última vez.
+Também usa a internet: GitHub (atualizações), `api.anthropic.com` (limite do Claude Code, desligável nos Ajustes) e `open-meteo.com` (clima, só com a aba ligada; vai só a posição aproximada da cidade). O app é assinado com um certificado próprio, não pela Apple, então as permissões sobrevivem às atualizações (ver [Assinatura](#assinatura)). Na primeira atualização depois dessa mudança o macOS ainda pede tudo uma última vez.
 
 ## Usar
 
@@ -94,6 +96,9 @@ Clique direito na Island → **Ajustes…**. Tudo vale na hora, sem reiniciar.
 | | Mesas | Todas, ou só a atual |
 | | Esconder no Mission Control | Não cobre a barra de mesas no topo |
 | | Esconder sem música | Só em telas sem notch |
+| Abas extras | Clima | Cidade à sua escolha, temperatura e próximas 6 horas |
+| | Área de transferência | Últimos 10 textos copiados, só na memória |
+| | Mensagens | WhatsApp e Discord avisam na Island (precisa de Acesso Total ao Disco); dá pra esconder o texto |
 | Atualizações | Verificar automaticamente | Ao abrir e uma vez por dia; botão "Verificar agora" |
 | Sistema | Iniciar com o macOS | |
 | | Ícone na menu bar | Sem ele, o acesso é pelo clique direito |
@@ -176,6 +181,7 @@ Guarde o `.p12` e a senha em lugar seguro: com outro certificado a identidade mu
 
 - Só Spotify. Outros players exigiriam uma API do sistema bloqueada pra apps de terceiros desde o macOS 15.4.
 - Não dá pra curtir faixas: o Spotify não expõe isso pro app.
+- Mensagens: só aparece o que o app (WhatsApp, Discord) manda como notificação, e não dá pra responder pela Island (o WhatsApp não aceita envio por outro app). Use **Esconder o texto** se não quiser o conteúdo na tela.
 - Na Island compacta, ela pode cobrir itens da menu bar colados no notch.
 
 ## Licença
