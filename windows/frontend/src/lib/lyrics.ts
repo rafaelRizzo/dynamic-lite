@@ -18,6 +18,23 @@ export function parseLrc(lrc: string): LyricLine[] {
   return lines.sort((a, b) => a.time - b.time);
 }
 
+/** fração da faixa reservada para introdução e final, sem verso novo */
+const EDGE = 0.05;
+/** peso fixo por verso, em caracteres: um verso curto não passa voando */
+const LINE_WEIGHT = 12;
+
+/** Letra sem tempo em linhas com tempo estimado: cada verso dura conforme o tamanho dele. É aproximação, não sincronia. */
+export function estimateLines(text: string, duration: number): LyricLine[] {
+  const verses = text.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+  const total = verses.reduce((sum, v) => sum + v.length + LINE_WEIGHT, 0);
+  let done = 0;
+  return verses.map((verse) => {
+    const time = duration * (EDGE + (1 - 2 * EDGE) * (done / total));
+    done += verse.length + LINE_WEIGHT;
+    return { time, text: verse };
+  });
+}
+
 /** Índice da linha tocando em `position` (s): a última que já começou, ou -1 antes da primeira. */
 export function lineAt(lines: LyricLine[], position: number): number {
   let lo = 0;

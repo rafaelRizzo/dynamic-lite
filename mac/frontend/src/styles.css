@@ -1351,19 +1351,6 @@ body,
   padding: 0 16px;
   color: var(--text-dim);
 }
-.np-lyr-plain {
-  flex: 1;
-  overflow-y: auto;
-  border-radius: 14px;
-  background: var(--fill-1);
-  padding: 12px 14px;
-  white-space: pre-line;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-dim);
-  scrollbar-width: thin;
-  scrollbar-color: var(--fill-3) transparent;
-}
 
 /* ---------- aba Arquivos: prateleira e conversor ---------- */
 .fx-expanded {

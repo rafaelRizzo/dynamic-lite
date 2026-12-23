@@ -109,14 +109,19 @@ export function TipLayer() {
   useLayoutEffect(() => {
     const tip = ref.current;
     if (!target || !tip) return;
-    const r = target.el.getBoundingClientRect();
+    // Island abaixo de 100% (App.tsx): o rect e a janela vêm em px já reduzidos, e left/top são reduzidos de novo pelo zoom
+    const zoom = target.el.currentCSSZoom ?? 1;
+    const rect = target.el.getBoundingClientRect();
+    const r = { left: rect.left / zoom, top: rect.top / zoom, bottom: rect.bottom / zoom, width: rect.width / zoom };
+    const viewW = innerWidth / zoom;
+    const viewH = innerHeight / zoom;
     // offset*: ignora o scale da animação de entrada
     const { offsetWidth: width, offsetHeight: height } = tip;
     const prefer: Side = target.el.dataset.tipSide === "bottom" ? "bottom" : "top";
-    const fits = (s: Side) => (s === "top" ? r.top - GAP - height >= MARGIN : r.bottom + GAP + height <= innerHeight - MARGIN);
+    const fits = (s: Side) => (s === "top" ? r.top - GAP - height >= MARGIN : r.bottom + GAP + height <= viewH - MARGIN);
     const side: Side = fits(prefer) ? prefer : fits(prefer === "top" ? "bottom" : "top") ? (prefer === "top" ? "bottom" : "top") : prefer;
-    const left = Math.min(Math.max(r.left + r.width / 2 - width / 2, MARGIN), Math.max(MARGIN, innerWidth - width - MARGIN));
-    const top = side === "top" ? Math.max(MARGIN, r.top - GAP - height) : Math.min(r.bottom + GAP, innerHeight - height - MARGIN);
+    const left = Math.min(Math.max(r.left + r.width / 2 - width / 2, MARGIN), Math.max(MARGIN, viewW - width - MARGIN));
+    const top = side === "top" ? Math.max(MARGIN, r.top - GAP - height) : Math.min(r.bottom + GAP, viewH - height - MARGIN);
     // glide: já estava aberta e só trocou de alvo, então desliza em vez de teleportar
     // a seta aponta pro centro do alvo mesmo com a dica empurrada pela borda
     const arrow = Math.min(Math.max(r.left + r.width / 2 - left, 10), width - 10);
