@@ -1,0 +1,47 @@
+name: Reenviar sem runner
+
+# O GitHub cancela o job que passa 15 min sem achar um Mac livre. Reenvia só nesse caso: cancelamento manual e teste quebrado ficam como estão.
+on:
+  workflow_run:
+    workflows: [CI, Release]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    name: Reenviar job que não achou runner
+    if: github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      # espera aqui mesmo cada nova tentativa: o que o GITHUB_TOKEN dispara pode não acionar outro workflow
+      - name: Reenviar até rodar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+          CHECKS: repos/${{ github.repository }}/check-runs
+        run: |
+          for try in {1..12}; do
+            jobs=$(gh api "$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "cancelled") | .id')
+            messages=""
+            for id in $jobs; do
+              messages+=$(gh api "$CHECKS/$id/annotations" --jq '.[].message')
+            done
+            if [[ "$messages" != *"not acquired by Runner"* ]]; then
+              echo "Nada a reenviar."
+              exit 0
+            fi
+            echo "Sem Mac livre: reenvio $try"
+            gh api -X POST "$RUN/rerun-failed-jobs"
+            sleep 60
+            until [[ "$(gh api "$RUN" --jq .status)" == "completed" ]]; do sleep 60; done
+          done
+          echo "::error::Nenhum Mac livre depois de 12 reenvios"
+          exit 1
